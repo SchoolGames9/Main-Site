@@ -5,17 +5,56 @@
   <title>School Games</title>
   <style>
     body {
-      /* Sets the background to rgb(123, 123, 123) */
       background-color: rgb(123, 123, 123);
       color: white;
       font-family: Arial, sans-serif;
       text-align: center;
       margin-top: 50px;
     }
+
+    /* Container to keep buttons neatly stacked and centered */
+    .button-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px; /* Space between buttons */
+      margin-top: 30px;
+    }
+
+    /* Button styling */
+    .game-button {
+      background-color: #333333;
+      color: white;
+      text-decoration: none;
+      padding: 15px 30px;
+      width: 250px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      border: 2px solid white;
+      transition: 0.2s;
+    }
+
+    /* Hover effect when mouse points at button */
+    .game-button:hover {
+      background-color: white;
+      color: #333333;
+    }
   </style>
 </head>
 <body>
+
   <h1>School Games</h1>
-  <p>My first game page is live!</p>
+  <p>Click a button below to play:</p>
+
+  <div class="button-container">
+    
+    <!-- COPY AND PASTE ONE LINE BELOW TO ADD A NEW BUTTON -->
+    <a href="https://schoolgames9.github.io/Y-mx-b/" target="_blank" class="game-button">Rocket Goal</a>
+    <a href="https://mit.edu" target="_blank" class="game-button">Scratch Games</a>
+    <a href="https://coolmathgames.com" target="_blank" class="game-button">Cool Math Games</a>
+
+  </div>
+
 </body>
 </html>

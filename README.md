@@ -1,2 +1,0 @@
-# schoolgames
-School games

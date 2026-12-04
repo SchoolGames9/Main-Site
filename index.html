@@ -12,6 +12,8 @@
       --card-border: rgba(255, 255, 255, 0.08);
       --accent: #38bdf8;
       --accent-glow: rgba(56, 189, 248, 0.35);
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.3);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -33,7 +35,46 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 60px 20px;
+      padding: 70px 20px 60px;
+      position: relative;
+    }
+
+    /* Panic Button Styling */
+    .panic-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .panic-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+      box-shadow: 0 4px 20px var(--danger-glow);
+      transform: translateY(-2px);
+    }
+
+    .kbd-shortcut {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-family: monospace;
     }
 
     header {
@@ -200,6 +241,12 @@
 </head>
 <body>
 
+  <!-- PANIC BUTTON -->
+  <button class="panic-btn" onclick="triggerPanic()" title="Instantly switch to Google Classroom">
+    <span>🚨 Quick Exit</span>
+    <span class="kbd-shortcut">Esc</span>
+  </button>
+
   <header>
     <span class="badge">Unblocked Hub</span>
     <h1>School Games</h1>
@@ -252,6 +299,20 @@
   <p class="no-results" id="noResults">No games found matching your search.</p>
 
   <script>
+    // Change this URL if you want the panic button to go somewhere else (e.g., Google Drive or Docs)
+    const PANIC_URL = "https://google.com";
+
+    function triggerPanic() {
+      window.location.replace(PANIC_URL);
+    }
+
+    // Listen for the Escape key anywhere on the page
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        triggerPanic();
+      }
+    });
+
     function filterGames() {
       const query = document.getElementById('searchInput').value.toLowerCase();
       const cards = document.querySelectorAll('.game-card');

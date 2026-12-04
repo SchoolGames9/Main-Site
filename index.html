@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>School Games Arcade</title>
   <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
@@ -340,9 +342,9 @@
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-muted);
-      transition: all 0.25s ease;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      transition: all 0.2s ease;
     }
 
     .game-card:hover .play-pill {
@@ -351,44 +353,36 @@
     }
 
     .game-title {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
       margin-bottom: 6px;
     }
 
-    .game-tag {
-      font-size: 0.85rem;
+    .game-desc {
+      font-size: 0.88rem;
       color: var(--text-muted);
+      line-height: 1.45;
     }
 
-    .no-results {
+    .empty-state {
       display: none;
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
       color: var(--text-muted);
-      margin-top: 30px;
-      font-size: 1rem;
     }
   </style>
 </head>
 <body>
 
-  <!-- TOP-RIGHT CONTROLS: TAB CLOAKER & PANIC BUTTON -->
+  <!-- Top-Right Controls -->
   <div class="top-controls">
     <div class="cloak-wrapper">
-      <button class="control-btn" onclick="toggleCloakMenu()" title="Disguise this browser tab">
-        <span>🎭 Cloak Tab</span>
-      </button>
-
+      <button class="control-btn" id="cloakToggleBtn" type="button">🎭 Tab Cloak</button>
       <div class="cloak-menu" id="cloakMenu">
         <div class="cloak-menu-title">Disguise Tab As</div>
         <div class="preset-grid">
-          <button class="preset-btn" onclick="applyCloak('classroom')">📚 Classroom</button>
-          <button class="preset-btn" onclick="applyCloak('drive')">📁 Drive</button>
-          <button class="preset-btn" onclick="applyCloak('docs')">📄 Docs</button>
-          <button class="preset-btn" onclick="applyCloak('wikipedia')">🌐 Wikipedia</button>
-          <button class="preset-btn reset" onclick="applyCloak('default')">↺ Reset to Default</button>
-        </div>
-
-        <div class="custom-cloak-group">
-          <div class="cloak-menu-title" style="margin-bottom: 2px;">Custom Tab Title</div>
-          <input type="text" id="customTitleInput" class="custom-input" placeholder="e.g., Math Homework - Docs">
-          <button class="apply-btn" onclick="applyCustomCloak()">Set Custom Title</button>
+          <button class="preset-btn" type="button" onclick="applyCloak('Google Drive', 'https://gstatic.com')">📁 Drive</button>
+          <button class="preset-btn" type="button" onclick="applyCloak('Google Docs', 'https://gstatic.com')">📄 Docs</button>
+          <button class="preset-btn" type="button" onclick="applyCloak('Classroom', 'https://gstatic.com')">🏫 Classroom</button>
+          <button class="preset-btn" type="button" onclick="applyCloak('Canvas', 'https://cloudfront.net')">🎓 Canvas</button>

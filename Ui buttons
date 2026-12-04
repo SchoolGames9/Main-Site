@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>School Games</title>
+  <style>
+    body {
+      /* Sets the background to rgb(123, 123, 123) */
+      background-color: rgb(123, 123, 123);
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+  <h1>School Games</h1>
+  <p>My first game page is live!</p>
+</body>
+</html>

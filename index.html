@@ -2,14 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>School Games</title>
   <style>
     body {
-      background-color: rgb(123, 123, 123);
-      color: white;
-      font-family: Arial, sans-serif;
+      /* Smooth dark gradient instead of flat gray */
+      background: linear-gradient(135deg, #2b2d42 0%, #1a1a2e 100%);
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       text-align: center;
-      margin-top: 50px;
+      margin: 0;
+      padding: 60px 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    p {
+      color: #b8c1ec;
+      font-size: 1.1rem;
+      margin-bottom: 35px;
     }
 
     /* Container to keep buttons neatly stacked and centered */
@@ -17,42 +34,51 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 15px; /* Space between buttons */
-      margin-top: 30px;
+      gap: 16px;
     }
 
     /* Button styling */
     .game-button {
-      background-color: #333333;
-      color: white;
+      background-color: #3a3f58;
+      color: #ffffff;
       text-decoration: none;
-      padding: 15px 30px;
-      width: 250px;
-      border-radius: 8px;
+      padding: 16px 30px;
+      width: 100%;
+      max-width: 280px;
+      border-radius: 10px;
       font-size: 18px;
-      font-weight: bold;
-      border: 2px solid white;
-      transition: 0.2s;
+      font-weight: 600;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: all 0.25s ease;
     }
 
-    /* Hover effect when mouse points at button */
+    /* Hover effect with a slight upward lift */
     .game-button:hover {
-      background-color: white;
-      color: #333333;
+      background-color: #ffffff;
+      color: #1a1a2e;
+      border-color: #ffffff;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Slight press-down effect when clicked */
+    .game-button:active {
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
 
   <h1>School Games</h1>
-  <p>Click a button below to play:</p>
+  <p>Select a game below to start playing:</p>
 
   <div class="button-container">
     
     <!-- COPY AND PASTE ONE LINE BELOW TO ADD A NEW BUTTON -->
-    <a href="https://schoolgames9.github.io/Y-mx-b/" target="_blank" class="game-button">Rocket Goal</a>
-    <a href="schoolgames9.github.io/Y6GhaiwF57A/" target="_blank" class="game-button">Gun Mahem</a>
-    <a href="https://coolmathgames.com" target="_blank" class="game-button">Cool Math Games</a>
+    <a href="https://schoolgames9.github.io/Y-mx-b/" target="_blank" rel="noopener noreferrer" class="game-button">Rocket Goal</a>
+    <a href="https://github.io" target="_blank" rel="noopener noreferrer" class="game-button">Gun Mayhem</a>
+    <a href="https://coolmathgames.com" target="_blank" rel="noopener noreferrer" class="game-button">Cool Math Games</a>
 
   </div>
 

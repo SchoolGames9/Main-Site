@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Games Arcade</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --surface: #171c26;
+      --surface-hover: #1e2533;
+      --border: #283142;
+      --text: #f3f6fc;
+      --muted: #9aa6bc;
+      --accent: #38bdf8;
+      --accent-text: #08131d;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100%;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--accent-text);
+      flex-shrink: 0;
+    }
+
+    .search-wrap {
+      flex: 1 1 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 14px 9px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .theme-select {
+      max-width: 190px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .theme-select:focus {
+      border-color: var(--accent);
+    }
+
+    .cloak-wrap {
+      position: relative;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent);
+      filter: brightness(1.06);
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: transparent;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: min(320px, calc(100vw - 32px));
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    .popover[hidden] {
+      display: none;
+    }
+
+    .popover-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .popover-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preset-btn {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .custom-cloak {
+      display: grid;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .custom-cloak input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .custom-cloak input:focus {
+      border-color: var(--accent);
+    }
+
+    .cloak-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cloak-actions .btn {
+      flex: 1;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .count-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 60ch;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .thumb {
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: var(--thumb-bg, radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 65%));
+      border-bottom: 1px solid var(--border);
+    }
+
+    .thumb svg {
+      width: 48px;
+      height: 48px;
+      color: #f8fafc;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .play-btn {
+      margin-top: auto;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    .empty-state {
+      margin-top: 12px;
+      padding: 36px 20px;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+      background: var(--surface);
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .status-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+      z-index: 50;
+    }
+
+    .status-toast[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4M8 10v4"></path>
+            <circle cx="15.5" cy="11" r="1"></circle>
+            <circle cx="18" cy="13" r="1"></circle>
+          </svg>
+        </span>
+        <span>School Games Arcade</span>
+      </a>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+        </span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search games..."
+          aria-label="Search games"
+        />
+      </div>
+
+      <div class="toolbar-actions">
+        <label class="theme-label" for="themeSelect">
+          <span>Theme</span>
+          <select id="themeSelect" class="theme-select" aria-label="Theme"></select>
+        </label>
+
+        <button id="randomThemeBtn" class="btn" type="button" title="Pick a random theme">Random</button>
+
+        <div class="cloak-wrap">
+          <button
+            id="cloakToggle"
+            class="btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="cloakPopover"
+          >
+            Tab Cloak
+          </button>
+
+          <div id="cloakPopover" class="popover" role="dialog" aria-label="Disguise Tab As" hidden>
+            <div>
+              <h2 class="popover-title">Disguise Tab As</h2>
+              <p class="popover-sub">Switch the browser tab title without cluttering the page.</p>
+            </div>
+
+            <div class="preset-grid">
+              <button class="preset-btn" type="button" data-cloak-title="My Drive - Google Drive">Drive</button>
+              <button class="preset-btn" type="button" data-cloak-title="Untitled document - Google Docs">Docs</button>
+              <button class="preset-btn" type="button" data-cloak-title="Classes - Google Classroom">Classroom</button>
+              <button class="preset-btn" type="button" data-cloak-title="Dashboard - Canvas">Canvas</button>
+            </div>
+
+            <div class="custom-cloak">
+              <input id="customCloakInput" type="text" placeholder="Custom tab title..." aria-label="Custom tab title" />
+              <div class="cloak-actions">
+                <button id="applyCustomCloak" class="btn btn-accent" type="button">Apply Custom Cloak</button>
+                <button id="resetCloak" class="btn" type="button">Reset Tab</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="panicBtn" class="btn btn-danger" type="button">Panic Esc</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <span class="pill">Unblocked &amp; Ready</span>
+        <span id="gameCount" class="count-note">6 games</span>
+        <span id="themeCount" class="count-note">100 themes</span>
+      </div>
+      <h1>School Games Arcade</h1>
+      <p class="subtitle">Pick a game below or search the library to jump straight in.</p>
+    </section>
+
+    <section id="gameGrid" class="grid" aria-label="Games library"></section>
+
+    <section id="emptyState" class="empty-state" hidden>
+      <p>No games match your search.</p>
+      <button id="clearSearchBtn" class="btn btn-accent" type="button">Clear search</button>
+    </section>
+  </main>
+
+  <div id="statusToast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    const DEFAULT_TITLE = "School Games Arcade";
+    const THEME_KEY = "sga-theme";
+    const CLOAK_KEY = "sga-cloak-title";
+    const PANIC_URL = "https://drive.google.com";
+
+    const THEMES = [{"id":"light","name":"Light","bg":"#f5f7fb","surface":"#ffffff","surfaceHover":"#eef2f8","border":"#d8e0ec","text":"#121826","muted":"#52607a","accent":"#0284c7","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"dark","name":"Dark","bg":"#0f1218","surface":"#171c26","surfaceHover":"#1e2533","border":"#283142","text":"#f3f6fc","muted":"#9aa6bc","accent":"#38bdf8","accentText":"#08131d","danger":"#ef4444","dangerBg":"rgba(239, 68, 68, 0.12)","shadow":"0 18px 40px rgba(0, 0, 0, 0.42)"},{"id":"forest","name":"Forest","bg":"#0e1713","surface":"#16241e","surfaceHover":"#1d3028","border":"#294237","text":"#edf7f1","muted":"#95b5a4","accent":"#34d399","accentText":"#071911","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.12)","shadow":"0 18px 40px rgba(0, 0, 0, 0.45)"},{"id":"sunset","name":"Sunset","bg":"#181116","surface":"#241921","surfaceHover":"#2f202b","border":"#432d3d","text":"#fdf2f6","muted":"#c4a1b5","accent":"#fb923c","accentText":"#210d04","danger":"#f43f5e","dangerBg":"rgba(244, 63, 94, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"ocean","name":"Ocean","bg":"#0a1520","surface":"#102131","surfaceHover":"#162c41","border":"#21405c","text":"#ebf7ff","muted":"#8eb4d0","accent":"#2dd4bf","accentText":"#041b19","danger":"#fb7185","dangerBg":"rgba(251, 113, 133, 0.12)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"synthwave","name":"Synthwave","bg":"#130d24","surface":"#1d1436","surfaceHover":"#271b47","border":"#3c2a6b","text":"#f5f0ff","muted":"#b3a3db","accent":"#f472b6","accentText":"#240717","danger":"#fb7185","dangerBg":"rgba(251, 113, 133, 0.14)","shadow":"0 18px 40px rgba(8, 3, 20, 0.52)"},{"id":"paper","name":"Paper","bg":"#f6f1e7","surface":"#fffdf8","surfaceHover":"#f0e8d8","border":"#d9ccb4","text":"#231f1a","muted":"#665c4e","accent":"#b45309","accentText":"#ffffff","danger":"#b91c1c","dangerBg":"rgba(185, 28, 28, 0.08)","shadow":"0 16px 36px rgba(35, 31, 26, 0.12)"},{"id":"contrast","name":"High Contrast","bg":"#000000","surface":"#0d0d0d","surfaceHover":"#1a1a1a","border":"#525252","text":"#ffffff","muted":"#d4d4d4","accent":"#facc15","accentText":"#000000","danger":"#ff5555","dangerBg":"rgba(255, 85, 85, 0.18)","shadow":"0 18px 40px rgba(0, 0, 0, 0.7)"},{"id":"midnight","name":"Midnight","bg":"#0e111b","surface":"#161b29","surfaceHover":"#1e2438","border":"#2a324b","text":"#eff0f6","muted":"#939fc8","accent":"#4f9ef8","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"obsidian","name":"Obsidian","bg":"#101014","surface":"#1a1a21","surfaceHover":"#24242e","border":"#32323e","text":"#f0f0f4","muted":"#a0a0ba","accent":"#a76ff6","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"charcoal","name":"Charcoal","bg":"#17191c","surface":"#212429","surfaceHover":"#2c3035","border":"#3b3f45","text":"#f0f2f4","muted":"#a2abb9","accent":"#f6ae31","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"slate-night","name":"Slate Night","bg":"#161b22","surface":"#1f2630","surfaceHover":"#28313e","border":"#354050","text":"#eff2f6","muted":"#98a9c3","accent":"#3fbdf3","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"nordic","name":"Nordic","bg":"#1d222a","surface":"#272c38","surfaceHover":"#303745","border":"#3e4656","text":"#eff1f5","muted":"#9ba7bf","accent":"#79c3d7","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"dracula-dusk","name":"Dracula Dusk","bg":"#1b1d27","surface":"#252735","surfaceHover":"#2e3142","border":"#3c3f53","text":"#eff0f5","muted":"#9ba0bf","accent":"#f976c0","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"monokai-smoke","name":"Monokai Smoke","bg":"#21221c","surface":"#2e2e26","surfaceHover":"#3a3b30","border":"#494a3f","text":"#f4f4f0","muted":"#b7b9a2","accent":"#a6e43a","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"tokyo-rain","name":"Tokyo Rain","bg":"#151723","surface":"#1d2132","surfaceHover":"#262a40","border":"#323852","text":"#eff0f6","muted":"#959dc6","accent":"#629cf8","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"gruvbox-ember","name":"Gruvbox Ember","bg":"#231e1a","surface":"#302924","surfaceHover":"#3d342e","border":"#4d433d","text":"#f5f2f0","muted":"#bcaa9f","accent":"#f4a32a","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"catppuccin-night","name":"Catppuccin Night","bg":"#171826","surface":"#202134","surfaceHover":"#292a42","border":"#363754","text":"#efeff6","muted":"#9798c4","accent":"#be90f4","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"rose-pine","name":"Rose Pine","bg":"#1a1825","surface":"#232133","surfaceHover":"#2d2a41","border":"#3b3753","text":"#f0eff6","muted":"#9e98c3","accent":"#e887a1","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"evergreen","name":"Evergreen","bg":"#111d18","surface":"#192b24","surfaceHover":"#223a30","border":"#2f4c40","text":"#eff6f3","muted":"#95c6b2","accent":"#3fd585","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"pine-needle","name":"Pine Needle","bg":"#141f18","surface":"#1d2d23","surfaceHover":"#263b2e","border":"#334c3c","text":"#eff6f1","muted":"#98c3a8","accent":"#63d651","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"moss-cave","name":"Moss Cave","bg":"#151f14","surface":"#1e2c1e","surfaceHover":"#273a27","border":"#354b34","text":"#eff5ef","muted":"#9bc19a","accent":"#98d24b","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"jade-vault","name":"Jade Vault","bg":"#111d1b","surface":"#192c28","surfaceHover":"#213b36","border":"#2d4d47","text":"#eff6f4","muted":"#93c8bd","accent":"#2adfb5","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"emerald-grid","name":"Emerald Grid","bg":"#0e1b15","surface":"#162a21","surfaceHover":"#1d392c","border":"#294c3c","text":"#eff6f2","muted":"#93c8af","accent":"#1eeb8b","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"matrix-pulse","name":"Matrix Pulse","bg":"#0a150c","surface":"#112415","surfaceHover":"#18341e","border":"#23482b","text":"#eff6f0","muted":"#93c89e","accent":"#14f53a","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"deep-abyss","name":"Deep Abyss","bg":"#0a1319","surface":"#111f2a","surfaceHover":"#182b3a","border":"#223b4f","text":"#eff3f6","muted":"#93b1c8","accent":"#28cdf6","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"cobalt-core","name":"Cobalt Core","bg":"#0e1625","surface":"#152035","surfaceHover":"#1b2946","border":"#25375b","text":"#eff1f6","muted":"#93a5c8","accent":"#4398f9","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"sapphire","name":"Sapphire","bg":"#111727","surface":"#182037","surfaceHover":"#1f2947","border":"#29375b","text":"#eff1f6","muted":"#93a1c8","accent":"#4fb4f8","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"indigo-ink","name":"Indigo Ink","bg":"#111227","surface":"#191a37","surfaceHover":"#202146","border":"#2a2c5a","text":"#efeff6","muted":"#9395c8","accent":"#8179f6","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"violet-haze","name":"Violet Haze","bg":"#1b1325","surface":"#261b34","surfaceHover":"#312343","border":"#402e56","text":"#f2eff6","muted":"#aa93c8","accent":"#bc79f6","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"amethyst","name":"Amethyst","bg":"#1f1424","surface":"#2c1c33","surfaceHover":"#392442","border":"#4a3055","text":"#f4eff6","muted":"#b893c8","accent":"#dc74f1","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"plum-velvet","name":"Plum Velvet","bg":"#241421","surface":"#331c2e","surfaceHover":"#41253c","border":"#54314d","text":"#f6eff4","muted":"#c893bd","accent":"#f269bb","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"berry-crush","name":"Berry Crush","bg":"#25131a","surface":"#341b25","surfaceHover":"#432330","border":"#562e3e","text":"#f6eff2","muted":"#c893a8","accent":"#f55c8a","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"crimson-tide","name":"Crimson Tide","bg":"#221113","surface":"#32181c","surfaceHover":"#412024","border":"#542b31","text":"#f6eff0","muted":"#c8939a","accent":"#f25464","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"ruby-spark","name":"Ruby Spark","bg":"#1f0f12","surface":"#2f161b","surfaceHover":"#3e1d24","border":"#522831","text":"#f6eff0","muted":"#c8939e","accent":"#f35a49","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"garnet","name":"Garnet","bg":"#211312","surface":"#301b1a","surfaceHover":"#3f2422","border":"#52302e","text":"#f6efef","muted":"#c89793","accent":"#ef6b43","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"volcano","name":"Volcano","bg":"#1e1310","surface":"#2d1c17","surfaceHover":"#3d251f","border":"#50322b","text":"#f6f0ef","muted":"#c89e93","accent":"#f9792f","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"lava-lamp","name":"Lava Lamp","bg":"#231510","surface":"#331e17","surfaceHover":"#43281e","border":"#573529","text":"#f6f1ef","muted":"#c8a193","accent":"#fb8d2d","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"copper-forge","name":"Copper Forge","bg":"#241a14","surface":"#33251c","surfaceHover":"#412f25","border":"#543e31","text":"#f6f1ef","muted":"#c8a693","accent":"#e78940","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"bronze-age","name":"Bronze Age","bg":"#231c15","surface":"#31281e","surfaceHover":"#3f3427","border":"#514334","text":"#f6f2ef","muted":"#c4af97","accent":"#e4a63a","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"amber-glow","name":"Amber Glow","bg":"#211c12","surface":"#30281a","surfaceHover":"#3f3422","border":"#52452e","text":"#f6f3ef","muted":"#c8b493","accent":"#f8b925","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"gold-rush","name":"Gold Rush","bg":"#1d1a11","surface":"#2c2719","surfaceHover":"#3b3421","border":"#4d452d","text":"#f6f4ef","muted":"#c8ba93","accent":"#f8ce25","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"honeycomb","name":"Honeycomb","bg":"#251f13","surface":"#342c1b","surfaceHover":"#433823","border":"#56492e","text":"#f6f3ef","muted":"#c8b693","accent":"#f6c831","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"espresso","name":"Espresso","bg":"#1c1611","surface":"#2b211a","surfaceHover":"#392c23","border":"#4b3b30","text":"#f6f2ef","muted":"#c4a997","accent":"#de9e54","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"cocoa-bean","name":"Cocoa Bean","bg":"#221a16","surface":"#30241f","surfaceHover":"#3e2f28","border":"#503d35","text":"#f6f1ef","muted":"#c3a598","accent":"#dc9a60","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"mahogany","name":"Mahogany","bg":"#211412","surface":"#2f1d1b","surfaceHover":"#3e2723","border":"#50342f","text":"#f6f0ef","muted":"#c89a93","accent":"#e47b4e","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"cyber-lime","name":"Cyber Lime","bg":"#151910","surface":"#202818","surfaceHover":"#2c3621","border":"#3c482e","text":"#f2f6ef","muted":"#afc497","accent":"#a3f628","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"electric-cyan","name":"Electric Cyan","bg":"#0d1a1c","surface":"#14282c","surfaceHover":"#1b363c","border":"#264950","text":"#eff5f6","muted":"#93bfc8","accent":"#1be2f8","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"laser-magenta","name":"Laser Magenta","bg":"#1f0f1b","surface":"#2f1628","surfaceHover":"#3e1d36","border":"#522847","text":"#f6eff4","muted":"#c893ba","accent":"#fa57d4","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"arcade-cabinet","name":"Arcade Cabinet","bg":"#110f1f","surface":"#19172e","surfaceHover":"#211e3e","border":"#2e2a51","text":"#efeff6","muted":"#9993c8","accent":"#fbd22d","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"crt-phosphor","name":"CRT Phosphor","bg":"#0d1711","surface":"#15261c","surfaceHover":"#1d3427","border":"#2a4735","text":"#eff6f2","muted":"#93c8a8","accent":"#2cf274","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"pixel-dusk","name":"Pixel Dusk","bg":"#1b1627","surface":"#251e36","surfaceHover":"#302745","border":"#3e3357","text":"#f1eff6","muted":"#a393c8","accent":"#f8814f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"starlight","name":"Starlight","bg":"#0e101b","surface":"#161a2a","surfaceHover":"#1d2339","border":"#29304c","text":"#eff0f6","muted":"#939ec8","accent":"#f8e14f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"nebula","name":"Nebula","bg":"#1b1023","surface":"#281832","surfaceHover":"#341f42","border":"#442a55","text":"#f3eff6","muted":"#b393c8","accent":"#3bcbf7","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"aurora","name":"Aurora","bg":"#0d1b1b","surface":"#152b2a","surfaceHover":"#1d3a39","border":"#284d4c","text":"#eff6f6","muted":"#93c8c6","accent":"#2eef9c","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"eclipse","name":"Eclipse","bg":"#0d0e12","surface":"#16191f","surfaceHover":"#20242c","border":"#2e333d","text":"#f0f1f5","muted":"#9da8be","accent":"#f99b2f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"storm-cloud","name":"Storm Cloud","bg":"#1b2127","surface":"#252d35","surfaceHover":"#2e3842","border":"#3c4753","text":"#eff2f5","muted":"#9badbf","accent":"#58bcee","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"thunder","name":"Thunder","bg":"#161822","surface":"#20212f","surfaceHover":"#292b3d","border":"#36394e","text":"#eff0f5","muted":"#9a9ec1","accent":"#f9d72f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"glacial-night","name":"Glacial Night","bg":"#141f24","surface":"#1c2b33","surfaceHover":"#253841","border":"#314854","text":"#eff3f6","muted":"#93b6c8","accent":"#5acdf6","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"fjord","name":"Fjord","bg":"#121e21","surface":"#1a2b30","surfaceHover":"#22383f","border":"#2e4952","text":"#eff4f6","muted":"#93bbc8","accent":"#3ee0cf","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"lagoon-dark","name":"Lagoon Dark","bg":"#0f1e1f","surface":"#172d2e","surfaceHover":"#1e3c3e","border":"#2a4f51","text":"#eff6f6","muted":"#93c6c8","accent":"#20e9dc","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"kelp","name":"Kelp","bg":"#141f17","surface":"#1d2d21","surfaceHover":"#263b2b","border":"#334c3a","text":"#eff6f1","muted":"#98c3a3","accent":"#82d04e","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"graphite","name":"Graphite","bg":"#1a1a1a","surface":"#252525","surfaceHover":"#303030","border":"#453b3b","text":"#f3f2f2","muted":"#b1aaaa","accent":"#52a3f4","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"onyx","name":"Onyx","bg":"#0e0e10","surface":"#19191c","surfaceHover":"#242429","border":"#31313a","text":"#f1f1f4","muted":"#a5a5b6","accent":"#23e7bf","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"basalt","name":"Basalt","bg":"#1e1b1a","surface":"#2a2725","surfaceHover":"#363230","border":"#48413d","text":"#f4f2f1","muted":"#b6aba5","accent":"#ee744f","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"carbon","name":"Carbon","bg":"#131416","surface":"#1d2022","surfaceHover":"#282b2f","border":"#363b3f","text":"#f1f2f4","muted":"#a4adb7","accent":"#f25474","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"velvet-night","name":"Velvet Night","bg":"#1e1320","surface":"#2c1b2f","surfaceHover":"#3a243d","border":"#4b304f","text":"#f5eff6","muted":"#bf95c6","accent":"#f4679f","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"orchid-dark","name":"Orchid Dark","bg":"#231523","surface":"#321d31","surfaceHover":"#40263f","border":"#523251","text":"#f6eff6","muted":"#c695c4","accent":"#f174e9","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.46)"},{"id":"cloud","name":"Cloud","bg":"#eef2f7","surface":"#fcfcfd","surfaceHover":"#e0e7f0","border":"#c2d0e0","text":"#151e28","muted":"#4a5f78","accent":"#1068da","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"snowdrift","name":"Snowdrift","bg":"#f2f6f8","surface":"#fdfefe","surfaceHover":"#e5edf0","border":"#c9d7de","text":"#162127","muted":"#4a6978","accent":"#0c83b6","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"alabaster","name":"Alabaster","bg":"#f5f3ef","surface":"#fdfdfc","surfaceHover":"#eeeae3","border":"#dad4c8","text":"#262117","muted":"#78694a","accent":"#bf5a18","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"linen","name":"Linen","bg":"#f3eee8","surface":"#f9f8f6","surfaceHover":"#ebe5db","border":"#d9cfbf","text":"#282015","muted":"#78664a","accent":"#af611d","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"parchment","name":"Parchment","bg":"#f0ebe0","surface":"#f6f4ef","surfaceHover":"#eae3d2","border":"#d9ceb5","text":"#282215","muted":"#786a4a","accent":"#a36114","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"cream-soda","name":"Cream Soda","bg":"#f5f1e6","surface":"#faf8f5","surfaceHover":"#efe8d7","border":"#dfd5b9","text":"#282315","muted":"#786c4a","accent":"#d84e13","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"buttercream","name":"Buttercream","bg":"#f5f2e5","surface":"#faf9f5","surfaceHover":"#f0ebd6","border":"#e1d9b7","text":"#282415","muted":"#786f4a","accent":"#c7770f","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"mint-ice","name":"Mint Ice","bg":"#eaf5f1","surface":"#f9fbfa","surfaceHover":"#dcefe7","border":"#bfded2","text":"#152820","muted":"#4a7866","accent":"#149066","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"sage-mist","name":"Sage Mist","bg":"#e9f1eb","surface":"#f6f8f7","surfaceHover":"#dde9df","border":"#c3d5c6","text":"#18251b","muted":"#4c7654","accent":"#2a844b","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"matcha-latte","name":"Matcha Latte","bg":"#eaf0e5","surface":"#f4f6f3","surfaceHover":"#dfe8d8","border":"#c7d5be","text":"#1d2717","muted":"#5c784a","accent":"#4a8726","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"pistachio","name":"Pistachio","bg":"#eef3e8","surface":"#f8f9f6","surfaceHover":"#e4ebdb","border":"#ced9bf","text":"#202815","muted":"#64784a","accent":"#2d842a","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"eucalyptus","name":"Eucalyptus","bg":"#e9f1ef","surface":"#f6f8f8","surfaceHover":"#dceae6","border":"#c2d6d1","text":"#172622","muted":"#4a786c","accent":"#1f8470","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"seafoam","name":"Seafoam","bg":"#eaf5f4","surface":"#f9fbfb","surfaceHover":"#ddeeed","border":"#c0dddb","text":"#152827","muted":"#4a7875","accent":"#128d91","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"sky-breeze","name":"Sky Breeze","bg":"#e9f1f6","surface":"#f8fafc","surfaceHover":"#dae8f1","border":"#bbd4e2","text":"#152128","muted":"#4a6778","accent":"#0d78c9","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"glacier","name":"Glacier","bg":"#edf5f7","surface":"#fcfdfd","surfaceHover":"#dfecf1","border":"#c1d8e1","text":"#152328","muted":"#4a6c78","accent":"#0e7db4","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"periwinkle","name":"Periwinkle","bg":"#e9ecf6","surface":"#f8f9fc","surfaceHover":"#dbdff0","border":"#bcc4e1","text":"#151928","muted":"#4a5378","accent":"#2538e4","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"lavender-milk","name":"Lavender Milk","bg":"#efeaf6","surface":"#faf8fb","surfaceHover":"#e4dcef","border":"#cbbedf","text":"#1d1528","muted":"#5c4a78","accent":"#7f2cdd","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"lilac-frost","name":"Lilac Frost","bg":"#f2eaf5","surface":"#faf9fb","surfaceHover":"#e9ddee","border":"#d4c0dd","text":"#221528","muted":"#6a4a78","accent":"#ae29d6","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"blossom","name":"Blossom","bg":"#f6e9ee","surface":"#fcf8fa","surfaceHover":"#f0dbe3","border":"#e1bccb","text":"#28151d","muted":"#784a5c","accent":"#da1b5b","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"sakura","name":"Sakura","bg":"#f8ecef","surface":"#fdfcfc","surfaceHover":"#f3dde2","border":"#e4bec7","text":"#28151a","muted":"#784a54","accent":"#dc184d","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"peach-fizz","name":"Peach Fizz","bg":"#f8eee8","surface":"#fcf9f8","surfaceHover":"#f3e2d8","border":"#e6c8b7","text":"#281c15","muted":"#785b4a","accent":"#da4610","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"apricot","name":"Apricot","bg":"#f6ede4","surface":"#faf7f4","surfaceHover":"#f1e2d5","border":"#e3cab5","text":"#281e15","muted":"#785f4a","accent":"#d15610","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"coral-reef","name":"Coral Reef","bg":"#f7ebe9","surface":"#fcf9f8","surfaceHover":"#f1deda","border":"#e3c1ba","text":"#281815","muted":"#78514a","accent":"#df2a16","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"rosewater","name":"Rosewater","bg":"#f5eaec","surface":"#fbf9f9","surfaceHover":"#efdcdf","border":"#debfc3","text":"#281518","muted":"#784a50","accent":"#cc1e36","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"sandstone","name":"Sandstone","bg":"#eee8e2","surface":"#f5f2f0","surfaceHover":"#e7ded5","border":"#d4c8b9","text":"#271f16","muted":"#78624a","accent":"#ab4f21","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"oatmeal","name":"Oatmeal","bg":"#efece6","surface":"#f6f5f4","surfaceHover":"#e7e2da","border":"#d3ccc0","text":"#252018","muted":"#76674c","accent":"#246bbc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"pebble","name":"Pebble","bg":"#e8ebed","surface":"#f4f5f6","surfaceHover":"#dde0e4","border":"#c3c9d0","text":"#1b1f22","muted":"#55616d","accent":"#1c63ce","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"silver-lining","name":"Silver Lining","bg":"#ebecf0","surface":"#f7f7f8","surfaceHover":"#dfe2e7","border":"#c6cad2","text":"#1a1d23","muted":"#535c6e","accent":"#4a2cdd","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"notebook","name":"Notebook","bg":"#eff3f6","surface":"#fcfdfd","surfaceHover":"#e2e9ee","border":"#c7d2db","text":"#172027","muted":"#4a6478","accent":"#145fe1","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"blueprint-day","name":"Blueprint Day","bg":"#e5edf5","surface":"#f5f7fa","surfaceHover":"#d6e3f0","border":"#b7cce1","text":"#151f28","muted":"#4a6178","accent":"#0d5cd3","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"lemonade","name":"Lemonade","bg":"#f7f6e8","surface":"#fcfbf8","surfaceHover":"#f2efd9","border":"#e4e0b9","text":"#282615","muted":"#78744a","accent":"#b6780c","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"},{"id":"daylight-contrast","name":"Daylight Contrast","bg":"#fafafa","surface":"#fefefe","surfaceHover":"#f0f0f0","border":"#ddd4d4","text":"#1f1f1f","muted":"#616161","accent":"#063cd0","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","shadow":"0 16px 36px rgba(18, 24, 38, 0.12)"}];
+    const THEME_MAP = new Map(THEMES.map((theme) => [theme.id, theme]));
+
+    const GAMES = [
+      {
+        title: "Slope",
+        description: "Speed down a neon 3D course and dodge obstacles as the pace ramps up.",
+        href: "#play-slope",
+        gradient: "linear-gradient(135deg, #065f46 0%, #0ea5e9 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 15 5h6v6L9 23"/><circle cx="15" cy="9" r="2"/></svg>'
+      },
+      {
+        title: "Time Shooter",
+        description: "Plan every shot in slow motion—time only moves when you do.",
+        href: "#play-time-shooter",
+        gradient: "linear-gradient(135deg, #1e293b 0%, #f97316 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>'
+      },
+      {
+        title: "Retro Bowl",
+        description: "Manage your roster, call plays, and lead your team to the championship.",
+        href: "#play-retro-bowl",
+        gradient: "linear-gradient(135deg, #7c2d12 0%, #eab308 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-30 12 12)"/><path d="M9.5 14.5 14.5 9.5M10.5 10.5l3 3"/></svg>'
+      },
+      {
+        title: "Gun Mayhem",
+        description: "Knock rivals off floating arenas with fast movement, pickups, and recoil.",
+        href: "#play-gun-mayhem",
+        gradient: "linear-gradient(135deg, #312e81 0%, #ec4899 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/></svg>'
+      },
+      {
+        title: "Snake",
+        description: "Collect food to grow longer without crashing into the walls or yourself.",
+        href: "#play-snake",
+        gradient: "linear-gradient(135deg, #14532d 0%, #22c55e 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h5a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h9"/><circle cx="19" cy="4" r="1.5"/></svg>'
+      },
+      {
+        title: "Flappy Bird",
+        description: "Tap to flap through narrow pipe gaps and beat your high score.",
+        href: "#play-flappy-bird",
+        gradient: "linear-gradient(135deg, #0369a1 0%, #38bdf8 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13c2.5-4.5 7-6 11-4l5 2-3.5 2.5C15 17 10 18.5 5 16"/><path d="M9 11c0-2.5 1.5-4.5 3.5-5"/></svg>'
+      }
+    ];
+
+    const root = document.documentElement;
+    const themeSelect = document.getElementById("themeSelect");
+    const randomThemeBtn = document.getElementById("randomThemeBtn");
+    const searchInput = document.getElementById("searchInput");
+    const gameGrid = document.getElementById("gameGrid");
+    const emptyState = document.getElementById("emptyState");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const gameCount = document.getElementById("gameCount");
+    const themeCount = document.getElementById("themeCount");
+    const cloakToggle = document.getElementById("cloakToggle");
+    const cloakPopover = document.getElementById("cloakPopover");
+    const customCloakInput = document.getElementById("customCloakInput");
+    const applyCustomCloak = document.getElementById("applyCustomCloak");
+    const resetCloak = document.getElementById("resetCloak");
+    const panicBtn = document.getElementById("panicBtn");
+    const statusToast = document.getElementById("statusToast");
+
+    let toastTimer = null;
+
+    function populateThemeSelect() {
+      const fragment = document.createDocumentFragment();
+      THEMES.forEach((theme, index) => {
+        const option = document.createElement("option");
+        option.value = theme.id;
+        option.textContent = `${index + 1}. ${theme.name}`;
+        fragment.appendChild(option);
+      });
+      themeSelect.appendChild(fragment);
+      themeCount.textContent = `${THEMES.length} themes`;
+    }
+
+    function showToast(message) {
+      statusToast.textContent = message;
+      statusToast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.hidden = true;
+      }, 2400);
+    }
+
+    function applyTheme(themeId, announce = false) {
+      const theme = THEME_MAP.get(themeId) || THEME_MAP.get("dark");
+      root.setAttribute("data-theme", theme.id);
+      root.style.setProperty("--bg", theme.bg);
+      root.style.setProperty("--surface", theme.surface);
+      root.style.setProperty("--surface-hover", theme.surfaceHover);
+      root.style.setProperty("--border", theme.border);
+      root.style.setProperty("--text", theme.text);
+      root.style.setProperty("--muted", theme.muted);
+      root.style.setProperty("--accent", theme.accent);
+      root.style.setProperty("--accent-text", theme.accentText);
+      root.style.setProperty("--danger", theme.danger);
+      root.style.setProperty("--danger-bg", theme.dangerBg);
+      root.style.setProperty("--shadow", theme.shadow);
+      themeSelect.value = theme.id;
+      localStorage.setItem(THEME_KEY, theme.id);
+      if (announce) {
+        showToast(`Theme: ${theme.name}`);
+      }
+    }
+
+    function setTabTitle(title) {
+      const clean = title.trim() || DEFAULT_TITLE;
+      document.title = clean;
+      if (clean === DEFAULT_TITLE) {
+        localStorage.removeItem(CLOAK_KEY);
+      } else {
+        localStorage.setItem(CLOAK_KEY, clean);
+      }
+      showToast(`Tab title set to "${clean}"`);
+    }
+
+    function setPopoverOpen(open) {
+      cloakPopover.hidden = !open;
+      cloakToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    function launchGame(game) {
+      window.location.hash = game.href;
+      showToast(`Wire "${game.title}" href to your game URL.`);
+    }
+
+    function renderGames(query) {
+      const term = query.trim().toLowerCase();
+      const filtered = GAMES.filter((game) =>
+        game.title.toLowerCase().includes(term) ||
+        game.description.toLowerCase().includes(term)
+      );
+
+      gameGrid.innerHTML = "";
+      gameCount.textContent = `${filtered.length} ${filtered.length === 1 ? "game" : "games"}`;
+      emptyState.hidden = filtered.length > 0;
+
+      for (const game of filtered) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "link");
+        card.setAttribute("aria-label", `Play ${game.title}`);
+        card.innerHTML = `
+          <div class="thumb" style="--thumb-bg: ${game.gradient}" aria-hidden="true">
+            ${game.icon}
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">${game.title}</h2>
+            <p class="desc">${game.description}</p>
+            <a class="play-btn" href="${game.href}">Play &rarr;</a>
+          </div>
+        `;
+
+        card.addEventListener("click", (event) => {
+          event.preventDefault();
+          launchGame(game);
+        });
+
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            launchGame(game);
+          }
+        });
+
+        gameGrid.appendChild(card);
+      }
+    }
+
+    function triggerPanic() {
+      window.location.replace(PANIC_URL);
+    }
+
+    populateThemeSelect();
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    const savedCloak = localStorage.getItem(CLOAK_KEY);
+    if (savedCloak) {
+      document.title = savedCloak;
+    }
+
+    themeSelect.addEventListener("change", (event) => {
+      applyTheme(event.target.value);
+    });
+
+    randomThemeBtn.addEventListener("click", () => {
+      const current = themeSelect.value;
+      const pool = THEMES.filter((theme) => theme.id !== current);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      applyTheme(pick.id, true);
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      renderGames(event.target.value);
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderGames("");
+      searchInput.focus();
+    });
+
+    cloakToggle.addEventListener("click", () => {
+      setPopoverOpen(cloakPopover.hidden);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!cloakPopover.hidden && !event.target.closest(".cloak-wrap")) {
+        setPopoverOpen(false);
+      }
+    });
+
+    cloakPopover.addEventListener("click", (event) => {
+      const preset = event.target.closest("[data-cloak-title]");
+      if (preset) {
+        setTabTitle(preset.getAttribute("data-cloak-title"));
+        setPopoverOpen(false);
+      }
+    });
+
+    applyCustomCloak.addEventListener("click", () => {
+      if (customCloakInput.value.trim()) {
+        setTabTitle(customCloakInput.value);
+        setPopoverOpen(false);
+      }
+    });
+
+    resetCloak.addEventListener("click", () => {
+      customCloakInput.value = "";
+      setTabTitle(DEFAULT_TITLE);
+      setPopoverOpen(false);
+    });
+
+    panicBtn.addEventListener("click", triggerPanic);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (!cloakPopover.hidden) {
+          setPopoverOpen(false);
+          return;
+        }
+        triggerPanic();
+      }
+    });
+
+    renderGames("");
+  </script>
+</body>
+</html>

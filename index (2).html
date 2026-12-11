@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Games Arcade</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --bg-pattern: none;
+      --bg-size: auto;
+      --surface: #171c26;
+      --surface-hover: #1e2533;
+      --border: #283142;
+      --border-width: 1px;
+      --border-style: solid;
+      --radius: 14px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --text: #f3f6fc;
+      --muted: #9aa6bc;
+      --accent: #38bdf8;
+      --accent-text: #08131d;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --card-shadow: none;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image: var(--bg-pattern);
+      background-size: var(--bg-size);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100%;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: var(--border-width) var(--border-style) var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: min(var(--radius), 12px);
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--accent-text);
+      flex-shrink: 0;
+    }
+
+    .search-wrap {
+      flex: 1 1 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 14px 9px 38px;
+      border-radius: min(var(--radius), 14px);
+      border: var(--border-width) var(--border-style) var(--border);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .theme-select {
+      max-width: 195px;
+      padding: 8px 10px;
+      border-radius: min(var(--radius), 14px);
+      border: var(--border-width) var(--border-style) var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .theme-select:focus {
+      border-color: var(--accent);
+    }
+
+    .cloak-wrap {
+      position: relative;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: min(var(--radius), 14px);
+      border: var(--border-width) var(--border-style) var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent);
+      filter: brightness(1.06);
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: transparent;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      width: min(320px, calc(100vw - 32px));
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: var(--border-width) var(--border-style) var(--border);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    .popover[hidden] {
+      display: none;
+    }
+
+    .popover-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .popover-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preset-btn {
+      padding: 8px 10px;
+      border-radius: min(var(--radius), 12px);
+      border: var(--border-width) var(--border-style) var(--border);
+      background: var(--bg);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .custom-cloak {
+      display: grid;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: var(--border-width) var(--border-style) var(--border);
+    }
+
+    .custom-cloak input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: min(var(--radius), 12px);
+      border: var(--border-width) var(--border-style) var(--border);
+      background: var(--bg);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .custom-cloak input:focus {
+      border-color: var(--accent);
+    }
+
+    .cloak-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cloak-actions .btn {
+      flex: 1;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: min(var(--radius), 999px);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    .count-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 60ch;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: var(--border-width) var(--border-style) var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .thumb {
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: var(--thumb-bg, radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 65%));
+      border-bottom: var(--border-width) var(--border-style) var(--border);
+    }
+
+    .thumb svg {
+      width: 48px;
+      height: 48px;
+      color: #f8fafc;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .play-btn {
+      margin-top: auto;
+      padding: 10px 14px;
+      border-radius: min(var(--radius), 14px);
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    .empty-state {
+      margin-top: 12px;
+      padding: 36px 20px;
+      border-radius: var(--radius);
+      border: var(--border-width) dashed var(--border);
+      background: var(--surface);
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .status-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 10px 14px;
+      border-radius: min(var(--radius), 14px);
+      background: var(--surface);
+      border: var(--border-width) var(--border-style) var(--border);
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+      z-index: 50;
+    }
+
+    .status-toast[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4M8 10v4"></path>
+            <circle cx="15.5" cy="11" r="1"></circle>
+            <circle cx="18" cy="13" r="1"></circle>
+          </svg>
+        </span>
+        <span>School Games Arcade</span>
+      </a>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+        </span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search games..."
+          aria-label="Search games"
+        />
+      </div>
+
+      <div class="toolbar-actions">
+        <label class="theme-label" for="themeSelect">
+          <span>Theme</span>
+          <select id="themeSelect" class="theme-select" aria-label="Theme"></select>
+        </label>
+
+        <button id="randomThemeBtn" class="btn" type="button" title="Pick a random theme">Random</button>
+
+        <div class="cloak-wrap">
+          <button
+            id="cloakToggle"
+            class="btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="cloakPopover"
+          >
+            Tab Cloak
+          </button>
+
+          <div id="cloakPopover" class="popover" role="dialog" aria-label="Disguise Tab As" hidden>
+            <div>
+              <h2 class="popover-title">Disguise Tab As</h2>
+              <p class="popover-sub">Switch the browser tab title without cluttering the page.</p>
+            </div>
+
+            <div class="preset-grid">
+              <button class="preset-btn" type="button" data-cloak-title="My Drive - Google Drive">Drive</button>
+              <button class="preset-btn" type="button" data-cloak-title="Untitled document - Google Docs">Docs</button>
+              <button class="preset-btn" type="button" data-cloak-title="Classes - Google Classroom">Classroom</button>
+              <button class="preset-btn" type="button" data-cloak-title="Dashboard - Canvas">Canvas</button>
+            </div>
+
+            <div class="custom-cloak">
+              <input id="customCloakInput" type="text" placeholder="Custom tab title..." aria-label="Custom tab title" />
+              <div class="cloak-actions">
+                <button id="applyCustomCloak" class="btn btn-accent" type="button">Apply Custom Cloak</button>
+                <button id="resetCloak" class="btn" type="button">Reset Tab</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="panicBtn" class="btn btn-danger" type="button">Panic Esc</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <span class="pill">Unblocked &amp; Ready</span>
+        <span id="gameCount" class="count-note">6 games</span>
+        <span id="themeCount" class="count-note">100 themes</span>
+      </div>
+      <h1>School Games Arcade</h1>
+      <p class="subtitle">Pick a game below or search the library to jump straight in.</p>
+    </section>
+
+    <section id="gameGrid" class="grid" aria-label="Games library"></section>
+
+    <section id="emptyState" class="empty-state" hidden>
+      <p>No games match your search.</p>
+      <button id="clearSearchBtn" class="btn btn-accent" type="button">Clear search</button>
+    </section>
+  </main>
+
+  <div id="statusToast" class="status-toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    const DEFAULT_TITLE = "School Games Arcade";
+    const THEME_KEY = "sga-theme";
+    const CLOAK_KEY = "sga-cloak-title";
+    const PANIC_URL = "https://drive.google.com";
+
+    const THEMES = [{"id":"light","name":"Light","bg":"#f5f7fb","bgPattern":"none","bgSize":"auto","surface":"#ffffff","surfaceHover":"#eef2f8","border":"#d8e0ec","borderWidth":"1px","borderStyle":"solid","radius":"2px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#121826","muted":"#52607a","accent":"#0284c7","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.08)","cardShadow":"none","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"dark","name":"Dark","bg":"#0f1218","bgPattern":"radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.22), transparent 42%), radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.12), transparent 38%)","bgSize":"auto","surface":"#171c26","surfaceHover":"#1e2533","border":"#283142","borderWidth":"1px","borderStyle":"solid","radius":"6px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#f3f6fc","muted":"#9aa6bc","accent":"#38bdf8","accentText":"#090d14","danger":"#ef4444","dangerBg":"rgba(239, 68, 68, 0.12)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"forest","name":"Forest","bg":"#0e1713","bgPattern":"radial-gradient(rgba(41, 66, 55, 0.45) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#16241e","surfaceHover":"#1d3028","border":"#294237","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#edf7f1","muted":"#95b5a4","accent":"#34d399","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.12)","cardShadow":"4px 4px 0 #294237","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"sunset","name":"Sunset","bg":"#181116","bgPattern":"linear-gradient(to right, rgba(67, 45, 61, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(67, 45, 61, 0.45) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#241921","surfaceHover":"#2f202b","border":"#432d3d","borderWidth":"1px","borderStyle":"dashed","radius":"14px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#fdf2f6","muted":"#c4a1b5","accent":"#fb923c","accentText":"#090d14","danger":"#f43f5e","dangerBg":"rgba(244, 63, 94, 0.14)","cardShadow":"5px 5px 0 #fb923c","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"ocean","name":"Ocean","bg":"#0a1520","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(45, 212, 191, 0.12) 14px, rgba(45, 212, 191, 0.12) 15px)","bgSize":"auto","surface":"#102131","surfaceHover":"#162c41","border":"#21405c","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#ebf7ff","muted":"#8eb4d0","accent":"#2dd4bf","accentText":"#090d14","danger":"#fb7185","dangerBg":"rgba(251, 113, 133, 0.12)","cardShadow":"0 0 0 1px rgba(45, 212, 191, 0.35), 0 12px 28px rgba(45, 212, 191, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"synthwave","name":"Synthwave","bg":"#130d24","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(244, 114, 182, 0.12) 3px, rgba(244, 114, 182, 0.12) 4px)","bgSize":"auto","surface":"#1d1436","surfaceHover":"#271b47","border":"#3c2a6b","borderWidth":"3px","borderStyle":"solid","radius":"2px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f5f0ff","muted":"#b3a3db","accent":"#f472b6","accentText":"#ffffff","danger":"#fb7185","dangerBg":"rgba(251, 113, 133, 0.14)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"paper","name":"Paper","bg":"#f6f1e7","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(180, 83, 9, 0.16), transparent 70%)","bgSize":"auto","surface":"#fffdf8","surfaceHover":"#f0e8d8","border":"#d9ccb4","borderWidth":"1px","borderStyle":"solid","radius":"6px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#231f1a","muted":"#665c4e","accent":"#b45309","accentText":"#ffffff","danger":"#b91c1c","dangerBg":"rgba(185, 28, 28, 0.08)","cardShadow":"0 10px 26px rgba(18, 24, 38, 0.10)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"contrast","name":"High Contrast","bg":"#000000","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(82, 82, 82, 0.45) 28px, rgba(82, 82, 82, 0.45) 29px)","bgSize":"auto","surface":"#0d0d0d","surfaceHover":"#1a1a1a","border":"#525252","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#ffffff","muted":"#d4d4d4","accent":"#facc15","accentText":"#090d14","danger":"#ff5555","dangerBg":"rgba(255, 85, 85, 0.18)","cardShadow":"4px 4px 0 #525252","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"midnight","name":"Midnight","bg":"#130e0c","bgPattern":"linear-gradient(135deg, rgba(141, 243, 63, 0.22) 0%, transparent 45%, rgba(141, 243, 63, 0.12) 100%)","bgSize":"auto","surface":"#251d18","surfaceHover":"#382e24","border":"#44632c","borderWidth":"1px","borderStyle":"dashed","radius":"18px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f5f1ef","muted":"#c6ab9f","accent":"#8df33f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"5px 5px 0 #8df33f","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"obsidian","name":"Obsidian","bg":"#1e5741","bgPattern":"radial-gradient(rgba(173, 79, 248, 0.22) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#193e2a","surfaceHover":"#28714b","border":"#7f3ab6","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#f8fafc","muted":"#b7d7ca","accent":"#ad4ff8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 0 0 1px rgba(173, 79, 248, 0.35), 0 12px 28px rgba(173, 79, 248, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"charcoal","name":"Charcoal","bg":"#f7e7f8","bgPattern":"none","bgSize":"auto","surface":"#fdfbfe","surfaceHover":"#eecff2","border":"#8bb766","borderWidth":"3px","borderStyle":"solid","radius":"2px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#231325","muted":"#67426c","accent":"#5dbc10","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"none","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"slate-night","name":"Slate Night","bg":"#151906","bgPattern":"radial-gradient(circle at 12% 14%, rgba(161, 63, 243, 0.22), transparent 42%), radial-gradient(circle at 88% 8%, rgba(161, 63, 243, 0.12), transparent 38%)","bgSize":"auto","surface":"#27320b","surfaceHover":"#364b11","border":"#4a2c63","borderWidth":"1px","borderStyle":"solid","radius":"6px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f4f5ef","muted":"#bfc69f","accent":"#a13ff3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"nordic","name":"Nordic","bg":"#1e3c57","bgPattern":"radial-gradient(rgba(116, 182, 58, 0.45) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#19313e","surfaceHover":"#285771","border":"#74b63a","borderWidth":"2px","borderStyle":"solid","radius":"14px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#f8fafc","muted":"#b7c7d7","accent":"#9df84f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"4px 4px 0 #74b63a","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"dracula-dusk","name":"Dracula Dusk","bg":"#f6e9ec","bgPattern":"linear-gradient(to right, rgba(181, 183, 102, 0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(181, 183, 102, 0.55) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#fdfcfc","surfaceHover":"#edd4d9","border":"#b5b766","borderWidth":"1px","borderStyle":"dashed","radius":"18px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#251317","muted":"#6c424b","accent":"#b7bc10","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"5px 5px 0 #b7bc10","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"monokai-smoke","name":"Monokai Smoke","bg":"#081709","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(66, 63, 243, 0.12) 14px, rgba(66, 63, 243, 0.12) 15px)","bgSize":"auto","surface":"#0f2e14","surfaceHover":"#174522","border":"#2d2c63","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#eff5f0","muted":"#9fc6a1","accent":"#423ff3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 0 0 1px rgba(66, 63, 243, 0.35), 0 12px 28px rgba(66, 63, 243, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"tokyo-rain","name":"Tokyo Rain","bg":"#331e57","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(246, 248, 79, 0.12) 3px, rgba(246, 248, 79, 0.12) 4px)","bgSize":"auto","surface":"#21193e","surfaceHover":"#382871","border":"#b5b63a","borderWidth":"3px","borderStyle":"solid","radius":"2px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f8fafc","muted":"#c2b7d7","accent":"#f6f84f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"gruvbox-ember","name":"Gruvbox Ember","bg":"#f4f1eb","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 16, 188, 0.16), transparent 70%)","bgSize":"auto","surface":"#fdfdfc","surfaceHover":"#e9e3d8","border":"#6666b7","borderWidth":"1px","borderStyle":"solid","radius":"10px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#251f13","muted":"#6c5d42","accent":"#1010bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 10px 26px rgba(18, 24, 38, 0.10)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"catppuccin-night","name":"Catppuccin Night","bg":"#0a1514","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(99, 98, 44, 0.45) 28px, rgba(99, 98, 44, 0.45) 29px)","bgSize":"auto","surface":"#14292a","surfaceHover":"#1d3b3e","border":"#63622c","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#eff5f5","muted":"#9fc6c4","accent":"#f3f13f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"4px 4px 0 #63622c","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"rose-pine","name":"Rose Pine","bg":"#571e4a","bgPattern":"linear-gradient(135deg, rgba(248, 161, 79, 0.22) 0%, transparent 45%, rgba(248, 161, 79, 0.12) 100%)","bgSize":"auto","surface":"#3e193a","surfaceHover":"#71286a","border":"#b6763a","borderWidth":"1px","borderStyle":"dashed","radius":"18px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f8fafc","muted":"#d7b7cf","accent":"#f8a14f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"5px 5px 0 #f8a14f","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"evergreen","name":"Evergreen","bg":"#effae5","bgPattern":"radial-gradient(rgba(16, 106, 188, 0.16) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#fcfefb","surfaceHover":"#dff6cb","border":"#6691b7","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#1c2513","muted":"#566c42","accent":"#106abc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 0 0 1px rgba(16, 106, 188, 0.35), 0 12px 28px rgba(16, 106, 188, 0.14)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"pine-needle","name":"Pine Needle","bg":"#0c0d13","bgPattern":"none","bgSize":"auto","surface":"#181925","surfaceHover":"#242438","border":"#63462c","borderWidth":"3px","borderStyle":"solid","radius":"6px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#eff0f5","muted":"#9fa6c6","accent":"#f3933f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"moss-cave","name":"Moss Cave","bg":"#57251e","bgPattern":"radial-gradient(circle at 12% 14%, rgba(79, 170, 248, 0.22), transparent 42%), radial-gradient(circle at 88% 8%, rgba(79, 170, 248, 0.12), transparent 38%)","bgSize":"auto","surface":"#3e191a","surfaceHover":"#712829","border":"#3a7db6","borderWidth":"1px","borderStyle":"solid","radius":"10px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#d7bbb7","accent":"#4faaf8","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"jade-vault","name":"Jade Vault","bg":"#e7f8ee","bgPattern":"radial-gradient(rgba(183, 139, 102, 0.55) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#fbfefc","surfaceHover":"#cff2dd","border":"#b78b66","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#13251a","muted":"#426c53","accent":"#bc5e10","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"4px 4px 0 #b78b66","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"emerald-grid","name":"Emerald Grid","bg":"#130619","bgPattern":"linear-gradient(to right, rgba(99, 44, 47, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 44, 47, 0.45) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#2a0b32","surfaceHover":"#43114b","border":"#632c2f","borderWidth":"2px","borderStyle":"dashed","radius":"18px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f3eff5","muted":"#ba9fc6","accent":"#f33f49","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"5px 5px 0 #f33f49","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"matrix-pulse","name":"Matrix Pulse","bg":"#57561e","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(79, 248, 237, 0.12) 14px, rgba(79, 248, 237, 0.12) 15px)","bgSize":"auto","surface":"#3e3819","surfaceHover":"#716628","border":"#3ab6ae","borderWidth":"2px","borderStyle":"solid","radius":"2px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f8fafc","muted":"#d7d6b7","accent":"#4ff8ed","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 0 0 1px rgba(79, 248, 237, 0.35), 0 12px 28px rgba(79, 248, 237, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"deep-abyss","name":"Deep Abyss","bg":"#e9f3f6","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(188, 16, 29, 0.08) 3px, rgba(188, 16, 29, 0.08) 4px)","bgSize":"auto","surface":"#fcfdfd","surfaceHover":"#d4e6ed","border":"#b7666c","borderWidth":"3px","borderStyle":"solid","radius":"6px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#132025","muted":"#42606c","accent":"#bc101d","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"none","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"cobalt-core","name":"Cobalt Core","bg":"#17080e","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(63, 243, 228, 0.22), transparent 70%)","bgSize":"auto","surface":"#2e0f19","surfaceHover":"#451723","border":"#2c635e","borderWidth":"1px","borderStyle":"solid","radius":"10px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f5eff2","muted":"#c69fb0","accent":"#3ff3e4","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"sapphire","name":"Sapphire","bg":"#26571e","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(182, 58, 69, 0.45) 28px, rgba(182, 58, 69, 0.45) 29px)","bgSize":"auto","surface":"#233e19","surfaceHover":"#3c7128","border":"#b63a45","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#bcd7b7","accent":"#f84f5e","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"4px 4px 0 #b63a45","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"indigo-ink","name":"Indigo Ink","bg":"#edebf4","bgPattern":"linear-gradient(135deg, rgba(188, 16, 119, 0.16) 0%, transparent 45%, rgba(188, 16, 119, 0.08) 100%)","bgSize":"auto","surface":"#fcfcfd","surfaceHover":"#dad8e9","border":"#b76697","borderWidth":"2px","borderStyle":"dashed","radius":"22px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#161325","muted":"#48426c","accent":"#bc1077","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"5px 5px 0 #bc1077","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"violet-haze","name":"Violet Haze","bg":"#150f0a","bgPattern":"radial-gradient(rgba(63, 243, 134, 0.22) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#2a2014","surfaceHover":"#3e321d","border":"#2c6342","borderWidth":"1px","borderStyle":"solid","radius":"2px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f5f2ef","muted":"#c6b09f","accent":"#3ff386","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 0 0 1px rgba(63, 243, 134, 0.35), 0 12px 28px rgba(63, 243, 134, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"amethyst","name":"Amethyst","bg":"#1e5748","bgPattern":"none","bgSize":"auto","surface":"#193e2f","surfaceHover":"#287154","border":"#b63a86","borderWidth":"3px","borderStyle":"solid","radius":"6px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#f8fafc","muted":"#b7d7ce","accent":"#f84fb6","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"plum-velvet","name":"Plum Velvet","bg":"#fae5fa","bgPattern":"radial-gradient(circle at 12% 14%, rgba(16, 188, 81, 0.16), transparent 42%), radial-gradient(circle at 88% 8%, rgba(16, 188, 81, 0.08), transparent 38%)","bgSize":"auto","surface":"#fefbfe","surfaceHover":"#f6cbf5","border":"#66b785","borderWidth":"1px","borderStyle":"solid","radius":"10px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#251325","muted":"#6c426a","accent":"#10bc51","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 10px 26px rgba(18, 24, 38, 0.10)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"berry-crush","name":"Berry Crush","bg":"#11130c","bgPattern":"radial-gradient(rgba(99, 44, 78, 0.45) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#202518","surfaceHover":"#2e3824","border":"#632c4e","borderWidth":"1px","borderStyle":"solid","radius":"18px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f3f5ef","muted":"#bac69f","accent":"#f33fb0","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"4px 4px 0 #632c4e","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"crimson-tide","name":"Crimson Tide","bg":"#1e3457","bgPattern":"linear-gradient(to right, rgba(165, 58, 182, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(165, 58, 182, 0.45) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#192c3e","surfaceHover":"#284e71","border":"#a53ab6","borderWidth":"2px","borderStyle":"dashed","radius":"22px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#f8fafc","muted":"#b7c3d7","accent":"#e04ff8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"5px 5px 0 #e04ff8","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"ruby-spark","name":"Ruby Spark","bg":"#f8e7e9","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(41, 188, 16, 0.08) 14px, rgba(41, 188, 16, 0.08) 15px)","bgSize":"auto","surface":"#fefbfb","surfaceHover":"#f2cfd3","border":"#72b766","borderWidth":"1px","borderStyle":"solid","radius":"2px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#251315","muted":"#6c4246","accent":"#29bc10","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 0 0 1px rgba(41, 188, 16, 0.35), 0 12px 28px rgba(41, 188, 16, 0.14)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"garnet","name":"Garnet","bg":"#061909","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(215, 63, 243, 0.12) 3px, rgba(215, 63, 243, 0.12) 4px)","bgSize":"auto","surface":"#0b3217","surfaceHover":"#114b26","border":"#5a2c63","borderWidth":"2px","borderStyle":"solid","radius":"6px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#eff5f0","muted":"#9fc6a6","accent":"#d73ff3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"volcano","name":"Volcano","bg":"#3a1e57","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(106, 248, 79, 0.22), transparent 70%)","bgSize":"auto","surface":"#26193e","surfaceHover":"#422871","border":"#4eb63a","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f8fafc","muted":"#c6b7d7","accent":"#6af84f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"lava-lamp","name":"Lava Lamp","bg":"#f6f3e9","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(169, 102, 183, 0.55) 28px, rgba(169, 102, 183, 0.55) 29px)","bgSize":"auto","surface":"#fdfdfc","surfaceHover":"#ede8d4","border":"#a966b7","borderWidth":"1px","borderStyle":"solid","radius":"18px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#252113","muted":"#6c6242","accent":"#9e10bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"4px 4px 0 #a966b7","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"copper-forge","name":"Copper Forge","bg":"#081617","bgPattern":"linear-gradient(135deg, rgba(121, 63, 243, 0.22) 0%, transparent 45%, rgba(121, 63, 243, 0.12) 100%)","bgSize":"auto","surface":"#0f292e","surfaceHover":"#173a45","border":"#3e2c63","borderWidth":"2px","borderStyle":"dashed","radius":"22px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#eff5f5","muted":"#9fc4c6","accent":"#793ff3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"5px 5px 0 #793ff3","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"bronze-age","name":"Bronze Age","bg":"#571e42","bgPattern":"radial-gradient(rgba(195, 248, 79, 0.22) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#3e1935","surfaceHover":"#712860","border":"#8fb63a","borderWidth":"1px","borderStyle":"solid","radius":"2px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f8fafc","muted":"#d7b7cb","accent":"#c3f84f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 0 0 1px rgba(195, 248, 79, 0.35), 0 12px 28px rgba(195, 248, 79, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"amber-glow","name":"Amber Glow","bg":"#eef4eb","bgPattern":"none","bgSize":"auto","surface":"#fcfdfc","surfaceHover":"#dee9d8","border":"#7f66b7","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#192513","muted":"#506c42","accent":"#4410bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"none","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"gold-rush","name":"Gold Rush","bg":"#0a0a15","bgPattern":"radial-gradient(circle at 12% 14%, rgba(190, 243, 63, 0.22), transparent 42%), radial-gradient(circle at 88% 8%, rgba(190, 243, 63, 0.12), transparent 38%)","bgSize":"auto","surface":"#15142a","surfaceHover":"#211d3e","border":"#52632c","borderWidth":"3px","borderStyle":"solid","radius":"14px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#eff0f5","muted":"#9fa1c6","accent":"#bef33f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"honeycomb","name":"Honeycomb","bg":"#572c1e","bgPattern":"radial-gradient(rgba(93, 58, 182, 0.45) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#3e1d19","surfaceHover":"#712f28","border":"#5d3ab6","borderWidth":"1px","borderStyle":"solid","radius":"18px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#d7bfb7","accent":"#7f4ff8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"4px 4px 0 #5d3ab6","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"espresso","name":"Espresso","bg":"#e5faf0","bgPattern":"linear-gradient(to right, rgba(102, 120, 183, 0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(102, 120, 183, 0.55) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#fbfefd","surfaceHover":"#cbf6e2","border":"#6678b7","borderWidth":"2px","borderStyle":"dashed","radius":"22px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#13251d","muted":"#426c58","accent":"#1036bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"5px 5px 0 #1036bc","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"cocoa-bean","name":"Cocoa Bean","bg":"#110c13","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(243, 202, 63, 0.12) 14px, rgba(243, 202, 63, 0.12) 15px)","bgSize":"auto","surface":"#241825","surfaceHover":"#382438","border":"#63562c","borderWidth":"1px","borderStyle":"solid","radius":"6px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f4eff5","muted":"#bf9fc6","accent":"#f3ca3f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 0 0 1px rgba(243, 202, 63, 0.35), 0 12px 28px rgba(243, 202, 63, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"mahogany","name":"Mahogany","bg":"#50571e","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(79, 119, 248, 0.12) 3px, rgba(79, 119, 248, 0.12) 4px)","bgSize":"auto","surface":"#3e3d19","surfaceHover":"#717028","border":"#3a57b6","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f8fafc","muted":"#d3d7b7","accent":"#4f77f8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"cyber-lime","name":"Cyber Lime","bg":"#e7f1f8","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(188, 146, 16, 0.16), transparent 70%)","bgSize":"auto","surface":"#fbfdfe","surfaceHover":"#cfe4f2","border":"#b7a366","borderWidth":"3px","borderStyle":"solid","radius":"14px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#131e25","muted":"#425b6c","accent":"#bc9210","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 10px 26px rgba(18, 24, 38, 0.10)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"electric-cyan","name":"Electric Cyan","bg":"#19060b","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(44, 58, 99, 0.45) 28px, rgba(44, 58, 99, 0.45) 29px)","bgSize":"auto","surface":"#320b13","surfaceHover":"#4b1119","border":"#2c3a63","borderWidth":"1px","borderStyle":"solid","radius":"18px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f5eff1","muted":"#c69fab","accent":"#3f6df3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"4px 4px 0 #2c3a63","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"laser-magenta","name":"Laser Magenta","bg":"#1f571e","bgPattern":"linear-gradient(135deg, rgba(79, 207, 248, 0.22) 0%, transparent 45%, rgba(79, 207, 248, 0.12) 100%)","bgSize":"auto","surface":"#1e3e19","surfaceHover":"#327128","border":"#3a98b6","borderWidth":"2px","borderStyle":"dashed","radius":"2px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#b8d7b7","accent":"#4fcff8","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"5px 5px 0 #4fcff8","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"arcade-cabinet","name":"Arcade Cabinet","bg":"#ede9f6","bgPattern":"radial-gradient(rgba(188, 56, 16, 0.16) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#fcfcfd","surfaceHover":"#dbd4ed","border":"#b77966","borderWidth":"1px","borderStyle":"solid","radius":"6px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#181325","muted":"#4e426c","accent":"#bc3810","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 0 0 1px rgba(188, 56, 16, 0.35), 0 12px 28px rgba(188, 56, 16, 0.14)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"crt-phosphor","name":"CRT Phosphor","bg":"#171008","bgPattern":"none","bgSize":"auto","surface":"#2e240f","surfaceHover":"#453917","border":"#2c5663","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f5f3ef","muted":"#c6b59f","accent":"#3fcbf3","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"pixel-dusk","name":"Pixel Dusk","bg":"#1e574f","bgPattern":"radial-gradient(circle at 12% 14%, rgba(248, 115, 79, 0.22), transparent 42%), radial-gradient(circle at 88% 8%, rgba(248, 115, 79, 0.12), transparent 38%)","bgSize":"auto","surface":"#193e34","surfaceHover":"#28715d","border":"#b6543a","borderWidth":"3px","borderStyle":"solid","radius":"14px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#f8fafc","muted":"#b7d7d2","accent":"#f8734f","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"starlight","name":"Starlight","bg":"#f4ebf3","bgPattern":"radial-gradient(rgba(102, 167, 183, 0.55) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#fdfcfd","surfaceHover":"#e9d8e6","border":"#66a7b7","borderWidth":"1px","borderStyle":"solid","radius":"22px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#251322","muted":"#6c4265","accent":"#1098bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"4px 4px 0 #66a7b7","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"nebula","name":"Nebula","bg":"#10150a","bgPattern":"linear-gradient(to right, rgba(44, 99, 82, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(44, 99, 82, 0.45) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#1e2a14","surfaceHover":"#2a3e1d","border":"#2c6352","borderWidth":"1px","borderStyle":"dashed","radius":"2px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f3f5ef","muted":"#b5c69f","accent":"#3ff3bc","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"5px 5px 0 #3ff3bc","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"aurora","name":"Aurora","bg":"#1e2d57","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(248, 79, 131, 0.12) 14px, rgba(248, 79, 131, 0.12) 15px)","bgSize":"auto","surface":"#19273e","surfaceHover":"#284571","border":"#b63a60","borderWidth":"1px","borderStyle":"solid","radius":"6px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#f8fafc","muted":"#b7bfd7","accent":"#f84f83","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 0 0 1px rgba(248, 79, 131, 0.35), 0 12px 28px rgba(248, 79, 131, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"eclipse","name":"Eclipse","bg":"#fae6e5","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(16, 188, 133, 0.08) 3px, rgba(16, 188, 133, 0.08) 4px)","bgSize":"auto","surface":"#fefbfb","surfaceHover":"#f6cccb","border":"#66b79d","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#251413","muted":"#6c4342","accent":"#10bc85","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"none","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"storm-cloud","name":"Storm Cloud","bg":"#0c130e","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(243, 63, 122, 0.22), transparent 70%)","bgSize":"auto","surface":"#18251e","surfaceHover":"#24382e","border":"#632c3e","borderWidth":"3px","borderStyle":"solid","radius":"18px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#eff5f1","muted":"#9fc6ab","accent":"#f33f7a","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"thunder","name":"Thunder","bg":"#411e57","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(58, 182, 140, 0.45) 28px, rgba(58, 182, 140, 0.45) 29px)","bgSize":"auto","surface":"#2b193e","surfaceHover":"#4b2871","border":"#3ab68c","borderWidth":"1px","borderStyle":"solid","radius":"22px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f8fafc","muted":"#cbb7d7","accent":"#4ff8bf","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"4px 4px 0 #3ab68c","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"glacial-night","name":"Glacial Night","bg":"#f8f7e7","bgPattern":"linear-gradient(135deg, rgba(16, 188, 43, 0.16) 0%, transparent 45%, rgba(16, 188, 43, 0.08) 100%)","bgSize":"auto","surface":"#fefdfb","surfaceHover":"#f2eecf","border":"#66b773","borderWidth":"1px","borderStyle":"dashed","radius":"2px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#252313","muted":"#6c6842","accent":"#10bc2b","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"5px 5px 0 #10bc2b","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"fjord","name":"Fjord","bg":"#061519","bgPattern":"radial-gradient(rgba(243, 63, 216, 0.22) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#0b2732","surfaceHover":"#11364b","border":"#632c5a","borderWidth":"2px","borderStyle":"solid","radius":"6px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#eff4f5","muted":"#9fbfc6","accent":"#f33fd8","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 0 0 1px rgba(243, 63, 216, 0.35), 0 12px 28px rgba(243, 63, 216, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"lagoon-dark","name":"Lagoon Dark","bg":"#571e3b","bgPattern":"none","bgSize":"auto","surface":"#3e1931","surfaceHover":"#712857","border":"#3ab64b","borderWidth":"2px","borderStyle":"solid","radius":"14px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f8fafc","muted":"#d7b7c7","accent":"#4ff866","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"kelp","name":"Kelp","bg":"#ecf6e9","bgPattern":"radial-gradient(circle at 12% 14%, rgba(188, 16, 165, 0.16), transparent 42%), radial-gradient(circle at 88% 8%, rgba(188, 16, 165, 0.08), transparent 38%)","bgSize":"auto","surface":"#fcfdfc","surfaceHover":"#d9edd4","border":"#b766ad","borderWidth":"3px","borderStyle":"solid","radius":"18px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#172513","muted":"#4b6c42","accent":"#bc10a5","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 10px 26px rgba(18, 24, 38, 0.10)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"graphite","name":"Graphite","bg":"#090817","bgPattern":"radial-gradient(rgba(44, 99, 51, 0.45) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#150f2e","surfaceHover":"#221745","border":"#2c6333","borderWidth":"1px","borderStyle":"solid","radius":"22px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#f0eff5","muted":"#a29fc6","accent":"#3ff355","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"4px 4px 0 #2c6333","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"onyx","name":"Onyx","bg":"#57331e","bgPattern":"linear-gradient(to right, rgba(105, 182, 58, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(105, 182, 58, 0.45) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#3e2219","surfaceHover":"#713928","border":"#69b63a","borderWidth":"1px","borderStyle":"dashed","radius":"2px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#d7c3b7","accent":"#90f84f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"5px 5px 0 #90f84f","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"basalt","name":"Basalt","bg":"#ebf4f1","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(120, 16, 188, 0.08) 14px, rgba(120, 16, 188, 0.08) 15px)","bgSize":"auto","surface":"#fcfdfd","surfaceHover":"#d8e9e3","border":"#9766b7","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#13251f","muted":"#426c5d","accent":"#7810bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 0 0 1px rgba(120, 16, 188, 0.35), 0 12px 28px rgba(120, 16, 188, 0.14)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"carbon","name":"Carbon","bg":"#140a15","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(135, 243, 63, 0.12) 3px, rgba(135, 243, 63, 0.12) 4px)","bgSize":"auto","surface":"#2a1429","surfaceHover":"#3e1d3b","border":"#42632c","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f5eff5","muted":"#c49fc6","accent":"#87f33f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"velvet-night","name":"Velvet Night","bg":"#49571e","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(179, 79, 248, 0.22), transparent 70%)","bgSize":"auto","surface":"#3a3e19","surfaceHover":"#697128","border":"#833ab6","borderWidth":"3px","borderStyle":"solid","radius":"18px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f8fafc","muted":"#cfd7b7","accent":"#b34ff8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"orchid-dark","name":"Orchid Dark","bg":"#e5effa","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(136, 183, 102, 0.55) 28px, rgba(136, 183, 102, 0.55) 29px)","bgSize":"auto","surface":"#fbfcfe","surfaceHover":"#cbdff6","border":"#88b766","borderWidth":"1px","borderStyle":"solid","radius":"22px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#131b25","muted":"#42556c","accent":"#58bc10","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"4px 4px 0 #88b766","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"cloud","name":"Cloud","bg":"#130c0d","bgPattern":"linear-gradient(135deg, rgba(229, 243, 63, 0.22) 0%, transparent 45%, rgba(229, 243, 63, 0.12) 100%)","bgSize":"auto","surface":"#251819","surfaceHover":"#382424","border":"#5e632c","borderWidth":"1px","borderStyle":"dashed","radius":"6px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f5eff0","muted":"#c69fa6","accent":"#e5f33f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"5px 5px 0 #e5f33f","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"snowdrift","name":"Snowdrift","bg":"#1e5725","bgPattern":"radial-gradient(rgba(90, 79, 248, 0.22) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#1a3e19","surfaceHover":"#297128","border":"#423ab6","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#b7d7bb","accent":"#5a4ff8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 0 0 1px rgba(90, 79, 248, 0.35), 0 12px 28px rgba(90, 79, 248, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"alabaster","name":"Alabaster","bg":"#eee7f8","bgPattern":"none","bgSize":"auto","surface":"#fcfbfe","surfaceHover":"#ddcff2","border":"#b3b766","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#1a1325","muted":"#53426c","accent":"#b2bc10","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"none","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"linen","name":"Linen","bg":"#191306","bgPattern":"radial-gradient(circle at 12% 14%, rgba(72, 63, 243, 0.22), transparent 42%), radial-gradient(circle at 88% 8%, rgba(72, 63, 243, 0.12), transparent 38%)","bgSize":"auto","surface":"#322a0b","surfaceHover":"#4b4311","border":"#2f2c63","borderWidth":"2px","borderStyle":"solid","radius":"18px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f5f3ef","muted":"#c6ba9f","accent":"#483ff3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"parchment","name":"Parchment","bg":"#1e5756","bgPattern":"radial-gradient(rgba(177, 182, 58, 0.45) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#193e38","surfaceHover":"#287167","border":"#b1b63a","borderWidth":"1px","borderStyle":"solid","radius":"2px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#f8fafc","muted":"#b7d7d6","accent":"#f1f84f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"4px 4px 0 #b1b63a","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"cream-soda","name":"Cream Soda","bg":"#f6e9f2","bgPattern":"linear-gradient(to right, rgba(183, 145, 102, 0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(183, 145, 102, 0.55) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#fdfcfd","surfaceHover":"#edd4e6","border":"#b79166","borderWidth":"1px","borderStyle":"dashed","radius":"6px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#251320","muted":"#6c4260","accent":"#bc6c10","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"5px 5px 0 #bc6c10","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"buttercream","name":"Buttercream","bg":"#0e1708","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(63, 148, 243, 0.12) 14px, rgba(63, 148, 243, 0.12) 15px)","bgSize":"auto","surface":"#192e0f","surfaceHover":"#234517","border":"#2c4663","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f2f5ef","muted":"#b0c69f","accent":"#3f94f3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 0 0 1px rgba(63, 148, 243, 0.35), 0 12px 28px rgba(63, 148, 243, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"mint-ice","name":"Mint Ice","bg":"#1e2657","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(248, 166, 79, 0.12) 3px, rgba(248, 166, 79, 0.12) 4px)","bgSize":"auto","surface":"#19233e","surfaceHover":"#283b71","border":"#b67a3a","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#f8fafc","muted":"#b7bbd7","accent":"#f8a64f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"sage-mist","name":"Sage Mist","bg":"#f4edeb","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 100, 188, 0.16), transparent 70%)","bgSize":"auto","surface":"#fdfcfc","surfaceHover":"#e9dbd8","border":"#668eb7","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#251613","muted":"#6c4942","accent":"#1064bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 10px 26px rgba(18, 24, 38, 0.10)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"matcha-latte","name":"Matcha Latte","bg":"#0a150f","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(99, 71, 44, 0.45) 28px, rgba(99, 71, 44, 0.45) 29px)","bgSize":"auto","surface":"#142a20","surfaceHover":"#1d3e32","border":"#63472c","borderWidth":"3px","borderStyle":"solid","radius":"2px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#eff5f2","muted":"#9fc6b1","accent":"#f3993f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"4px 4px 0 #63472c","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"pistachio","name":"Pistachio","bg":"#481e57","bgPattern":"linear-gradient(135deg, rgba(248, 79, 80, 0.22) 0%, transparent 45%, rgba(248, 79, 80, 0.12) 100%)","bgSize":"auto","surface":"#2f193e","surfaceHover":"#552871","border":"#b63a3a","borderWidth":"1px","borderStyle":"dashed","radius":"6px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f8fafc","muted":"#cfb7d7","accent":"#f84f50","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"5px 5px 0 #f84f50","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"eucalyptus","name":"Eucalyptus","bg":"#fafae5","bgPattern":"radial-gradient(rgba(16, 188, 185, 0.16) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#fefefb","surfaceHover":"#f4f6cb","border":"#66b7b6","borderWidth":"2px","borderStyle":"solid","radius":"10px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#242513","muted":"#6a6c42","accent":"#10bcb9","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 0 0 1px rgba(16, 188, 185, 0.35), 0 12px 28px rgba(16, 188, 185, 0.14)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"seafoam","name":"Seafoam","bg":"#0c1013","bgPattern":"none","bgSize":"auto","surface":"#182025","surfaceHover":"#242e38","border":"#632c2e","borderWidth":"1px","borderStyle":"solid","radius":"18px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#eff3f5","muted":"#9fb9c6","accent":"#f33f44","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"sky-breeze","name":"Sky Breeze","bg":"#571e34","bgPattern":"radial-gradient(circle at 12% 14%, rgba(79, 248, 242, 0.22), transparent 42%), radial-gradient(circle at 88% 8%, rgba(79, 248, 242, 0.12), transparent 38%)","bgSize":"auto","surface":"#3e192c","surfaceHover":"#71284e","border":"#3ab6b2","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f8fafc","muted":"#d7b7c3","accent":"#4ff8f2","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"glacier","name":"Glacier","bg":"#e9f8e7","bgPattern":"radial-gradient(rgba(183, 102, 106, 0.55) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#fbfefb","surfaceHover":"#d2f2cf","border":"#b7666a","borderWidth":"3px","borderStyle":"solid","radius":"2px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#152513","muted":"#466c42","accent":"#bc1017","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"4px 4px 0 #b7666a","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"periwinkle","name":"Periwinkle","bg":"#090619","bgPattern":"linear-gradient(to right, rgba(99, 44, 74, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 44, 74, 0.45) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#170b32","surfaceHover":"#26114b","border":"#632c4a","borderWidth":"1px","borderStyle":"dashed","radius":"6px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#f0eff5","muted":"#a79fc6","accent":"#f33fa2","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"5px 5px 0 #f33fa2","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"lavender-milk","name":"Lavender Milk","bg":"#573a1e","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(79, 248, 154, 0.12) 14px, rgba(79, 248, 154, 0.12) 15px)","bgSize":"auto","surface":"#3e2619","surfaceHover":"#714228","border":"#3ab671","borderWidth":"2px","borderStyle":"solid","radius":"14px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#d7c7b7","accent":"#4ff89a","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 0 0 1px rgba(79, 248, 154, 0.35), 0 12px 28px rgba(79, 248, 154, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"lilac-frost","name":"Lilac Frost","bg":"#e9f6f3","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(188, 16, 113, 0.08) 3px, rgba(188, 16, 113, 0.08) 4px)","bgSize":"auto","surface":"#fcfdfd","surfaceHover":"#d4ede8","border":"#b76694","borderWidth":"1px","borderStyle":"solid","radius":"18px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#132521","muted":"#426c63","accent":"#bc1071","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"none","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"blossom","name":"Blossom","bg":"#170816","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(63, 243, 140, 0.22), transparent 70%)","bgSize":"auto","surface":"#2e0f28","surfaceHover":"#45173a","border":"#2c6343","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#f5eff5","muted":"#c69fc3","accent":"#3ff38c","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"sakura","name":"Sakura","bg":"#42571e","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(182, 58, 130, 0.45) 28px, rgba(182, 58, 130, 0.45) 29px)","bgSize":"auto","surface":"#353e19","surfaceHover":"#607128","border":"#b63a82","borderWidth":"3px","borderStyle":"solid","radius":"2px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f8fafc","muted":"#cbd7b7","accent":"#f84fb1","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"4px 4px 0 #b63a82","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"peach-fizz","name":"Peach Fizz","bg":"#ebeef4","bgPattern":"linear-gradient(135deg, rgba(172, 16, 188, 0.16) 0%, transparent 45%, rgba(172, 16, 188, 0.08) 100%)","bgSize":"auto","surface":"#fcfcfd","surfaceHover":"#d8dee9","border":"#b066b7","borderWidth":"1px","borderStyle":"dashed","radius":"10px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#131925","muted":"#42506c","accent":"#ac10bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"5px 5px 0 #ac10bc","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"apricot","name":"Apricot","bg":"#150a0a","bgPattern":"radial-gradient(rgba(81, 243, 63, 0.22) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#2a1514","surfaceHover":"#3e211d","border":"#32632c","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f5efef","muted":"#c69fa1","accent":"#51f33f","accentText":"#090d14","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"0 0 0 1px rgba(81, 243, 63, 0.35), 0 12px 28px rgba(81, 243, 63, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"coral-reef","name":"Coral Reef","bg":"#1e572c","bgPattern":"none","bgSize":"auto","surface":"#193e1d","surfaceHover":"#287130","border":"#a93ab6","borderWidth":"1px","borderStyle":"solid","radius":"18px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f8fafc","muted":"#b7d7bf","accent":"#e64ff8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"rosewater","name":"Rosewater","bg":"#f0e5fa","bgPattern":"radial-gradient(circle at 12% 14%, rgba(36, 188, 16, 0.16), transparent 42%), radial-gradient(circle at 88% 8%, rgba(36, 188, 16, 0.08), transparent 38%)","bgSize":"auto","surface":"#fdfbfe","surfaceHover":"#e2cbf6","border":"#70b766","borderWidth":"2px","borderStyle":"solid","radius":"22px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#1d1325","muted":"#58426c","accent":"#24bc10","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 10px 26px rgba(18, 24, 38, 0.10)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"sandstone","name":"Sandstone","bg":"#13120c","bgPattern":"radial-gradient(rgba(92, 44, 99, 0.45) 1px, transparent 1px)","bgSize":"18px 18px","surface":"#252418","surfaceHover":"#383824","border":"#5c2c63","borderWidth":"3px","borderStyle":"solid","radius":"6px","font":"\"Trebuchet MS\", \"Gill Sans\", \"Segoe UI\", sans-serif","text":"#f5f4ef","muted":"#c6c09f","accent":"#dd3ff3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"4px 4px 0 #5c2c63","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"oatmeal","name":"Oatmeal","bg":"#1e5057","bgPattern":"linear-gradient(to right, rgba(104, 58, 182, 0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(104, 58, 182, 0.45) 1px, transparent 1px)","bgSize":"28px 28px","surface":"#193e3d","surfaceHover":"#287170","border":"#683ab6","borderWidth":"1px","borderStyle":"dashed","radius":"10px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#f8fafc","muted":"#b7d3d7","accent":"#8d4ff8","accentText":"#ffffff","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"5px 5px 0 #8d4ff8","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"pebble","name":"Pebble","bg":"#f8e7f1","bgPattern":"repeating-linear-gradient(-45deg, transparent, transparent 14px, rgba(126, 188, 16, 0.08) 14px, rgba(126, 188, 16, 0.08) 15px)","bgSize":"auto","surface":"#fefbfc","surfaceHover":"#f2cfe3","border":"#9ab766","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#25131e","muted":"#6c425a","accent":"#7ebc10","accentText":"#090d14","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"0 0 0 1px rgba(126, 188, 16, 0.35), 0 12px 28px rgba(126, 188, 16, 0.14)","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"silver-lining","name":"Silver Lining","bg":"#0b1906","bgPattern":"repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(127, 63, 243, 0.12) 3px, rgba(127, 63, 243, 0.12) 4px)","bgSize":"auto","surface":"#13320b","surfaceHover":"#184b11","border":"#3f2c63","borderWidth":"2px","borderStyle":"solid","radius":"18px","font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","text":"#f1f5ef","muted":"#aac69f","accent":"#7f3ff3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"none","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"notebook","name":"Notebook","bg":"#1e1f57","bgPattern":"radial-gradient(ellipse 80% 45% at 50% -10%, rgba(189, 248, 79, 0.22), transparent 70%)","bgSize":"auto","surface":"#191e3e","surfaceHover":"#283271","border":"#8bb63a","borderWidth":"2px","borderStyle":"solid","radius":"2px","font":"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace","text":"#f8fafc","muted":"#b7b7d7","accent":"#bdf84f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 14px 30px rgba(0, 0, 0, 0.36)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"blueprint-day","name":"Blueprint Day","bg":"#f6ede9","bgPattern":"repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(130, 102, 183, 0.55) 28px, rgba(130, 102, 183, 0.55) 29px)","bgSize":"auto","surface":"#fdfcfc","surfaceHover":"#eddbd4","border":"#8266b7","borderWidth":"3px","borderStyle":"solid","radius":"6px","font":"Georgia, Cambria, \"Times New Roman\", Times, serif","text":"#251813","muted":"#6c4e42","accent":"#4a10bc","accentText":"#ffffff","danger":"#dc2626","dangerBg":"rgba(220, 38, 38, 0.10)","cardShadow":"4px 4px 0 #8266b7","shadow":"0 16px 36px rgba(18, 24, 38, 0.14)"},{"id":"lemonade","name":"Lemonade","bg":"#081710","bgPattern":"linear-gradient(135deg, rgba(63, 94, 243, 0.22) 0%, transparent 45%, rgba(63, 94, 243, 0.12) 100%)","bgSize":"auto","surface":"#0f2e24","surfaceHover":"#174539","border":"#2c3663","borderWidth":"1px","borderStyle":"dashed","radius":"10px","font":"\"Palatino Linotype\", \"Book Antiqua\", Palatino, serif","text":"#eff5f3","muted":"#9fc6b6","accent":"#3f5ef3","accentText":"#ffffff","danger":"#f87171","dangerBg":"rgba(248, 113, 113, 0.14)","cardShadow":"5px 5px 0 #3f5ef3","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"},{"id":"daylight-contrast","name":"Daylight Contrast","bg":"#4f1e57","bgPattern":"radial-gradient(rgba(248, 217, 79, 0.22) 1.5px, transparent 1.5px)","bgSize":"24px 24px","surface":"#34193e","surfaceHover":"#5e2871","border":"#b6a03a","borderWidth":"1px","borderStyle":"solid","radius":"14px","font":"Verdana, Geneva, Tahoma, sans-serif","text":"#f8fafc","muted":"#d3b7d7","accent":"#f8d94f","accentText":"#090d14","danger":"#fca5a5","dangerBg":"rgba(252, 165, 165, 0.16)","cardShadow":"0 0 0 1px rgba(248, 217, 79, 0.35), 0 12px 28px rgba(248, 217, 79, 0.14)","shadow":"0 18px 40px rgba(0, 0, 0, 0.48)"}];
+    const THEME_MAP = new Map(THEMES.map((theme) => [theme.id, theme]));
+
+    const GAMES = [
+      {
+        title: "Slope",
+        description: "Speed down a neon 3D course and dodge obstacles as the pace ramps up.",
+        href: "#play-slope",
+        gradient: "linear-gradient(135deg, #065f46 0%, #0ea5e9 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 15 5h6v6L9 23"/><circle cx="15" cy="9" r="2"/></svg>'
+      },
+      {
+        title: "Time Shooter",
+        description: "Plan every shot in slow motion—time only moves when you do.",
+        href: "#play-time-shooter",
+        gradient: "linear-gradient(135deg, #1e293b 0%, #f97316 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>'
+      },
+      {
+        title: "Retro Bowl",
+        description: "Manage your roster, call plays, and lead your team to the championship.",
+        href: "#play-retro-bowl",
+        gradient: "linear-gradient(135deg, #7c2d12 0%, #eab308 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-30 12 12)"/><path d="M9.5 14.5 14.5 9.5M10.5 10.5l3 3"/></svg>'
+      },
+      {
+        title: "Gun Mayhem",
+        description: "Knock rivals off floating arenas with fast movement, pickups, and recoil.",
+        href: "#play-gun-mayhem",
+        gradient: "linear-gradient(135deg, #312e81 0%, #ec4899 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/></svg>'
+      },
+      {
+        title: "Snake",
+        description: "Collect food to grow longer without crashing into the walls or yourself.",
+        href: "#play-snake",
+        gradient: "linear-gradient(135deg, #14532d 0%, #22c55e 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h5a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h9"/><circle cx="19" cy="4" r="1.5"/></svg>'
+      },
+      {
+        title: "Flappy Bird",
+        description: "Tap to flap through narrow pipe gaps and beat your high score.",
+        href: "#play-flappy-bird",
+        gradient: "linear-gradient(135deg, #0369a1 0%, #38bdf8 100%)",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13c2.5-4.5 7-6 11-4l5 2-3.5 2.5C15 17 10 18.5 5 16"/><path d="M9 11c0-2.5 1.5-4.5 3.5-5"/></svg>'
+      }
+    ];
+
+    const root = document.documentElement;
+    const themeSelect = document.getElementById("themeSelect");
+    const randomThemeBtn = document.getElementById("randomThemeBtn");
+    const searchInput = document.getElementById("searchInput");
+    const gameGrid = document.getElementById("gameGrid");
+    const emptyState = document.getElementById("emptyState");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const gameCount = document.getElementById("gameCount");
+    const themeCount = document.getElementById("themeCount");
+    const cloakToggle = document.getElementById("cloakToggle");
+    const cloakPopover = document.getElementById("cloakPopover");
+    const customCloakInput = document.getElementById("customCloakInput");
+    const applyCustomCloak = document.getElementById("applyCustomCloak");
+    const resetCloak = document.getElementById("resetCloak");
+    const panicBtn = document.getElementById("panicBtn");
+    const statusToast = document.getElementById("statusToast");
+
+    let toastTimer = null;
+
+    function populateThemeSelect() {
+      const fragment = document.createDocumentFragment();
+      THEMES.forEach((theme, index) => {
+        const option = document.createElement("option");
+        option.value = theme.id;
+        option.textContent = `${index + 1}. ${theme.name}`;
+        fragment.appendChild(option);
+      });
+      themeSelect.appendChild(fragment);
+      themeCount.textContent = `${THEMES.length} themes`;
+    }
+
+    function showToast(message) {
+      statusToast.textContent = message;
+      statusToast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.hidden = true;
+      }, 2400);
+    }
+
+    function applyTheme(themeId, announce = false) {
+      const theme = THEME_MAP.get(themeId) || THEME_MAP.get("dark");
+      root.setAttribute("data-theme", theme.id);
+      root.style.setProperty("--bg", theme.bg);
+      root.style.setProperty("--bg-pattern", theme.bgPattern);
+      root.style.setProperty("--bg-size", theme.bgSize);
+      root.style.setProperty("--surface", theme.surface);
+      root.style.setProperty("--surface-hover", theme.surfaceHover);
+      root.style.setProperty("--border", theme.border);
+      root.style.setProperty("--border-width", theme.borderWidth);
+      root.style.setProperty("--border-style", theme.borderStyle);
+      root.style.setProperty("--radius", theme.radius);
+      root.style.setProperty("--font", theme.font);
+      root.style.setProperty("--text", theme.text);
+      root.style.setProperty("--muted", theme.muted);
+      root.style.setProperty("--accent", theme.accent);
+      root.style.setProperty("--accent-text", theme.accentText);
+      root.style.setProperty("--danger", theme.danger);
+      root.style.setProperty("--danger-bg", theme.dangerBg);
+      root.style.setProperty("--card-shadow", theme.cardShadow);
+      root.style.setProperty("--shadow", theme.shadow);
+      themeSelect.value = theme.id;
+      localStorage.setItem(THEME_KEY, theme.id);
+      if (announce) {
+        showToast(`Theme: ${theme.name}`);
+      }
+    }
+
+    function setTabTitle(title) {
+      const clean = title.trim() || DEFAULT_TITLE;
+      document.title = clean;
+      if (clean === DEFAULT_TITLE) {
+        localStorage.removeItem(CLOAK_KEY);
+      } else {
+        localStorage.setItem(CLOAK_KEY, clean);
+      }
+      showToast(`Tab title set to "${clean}"`);
+    }
+
+    function setPopoverOpen(open) {
+      cloakPopover.hidden = !open;
+      cloakToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    function launchGame(game) {
+      window.location.hash = game.href;
+      showToast(`Wire "${game.title}" href to your game URL.`);
+    }
+
+    function renderGames(query) {
+      const term = query.trim().toLowerCase();
+      const filtered = GAMES.filter((game) =>
+        game.title.toLowerCase().includes(term) ||
+        game.description.toLowerCase().includes(term)
+      );
+
+      gameGrid.innerHTML = "";
+      gameCount.textContent = `${filtered.length} ${filtered.length === 1 ? "game" : "games"}`;
+      emptyState.hidden = filtered.length > 0;
+
+      for (const game of filtered) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "link");
+        card.setAttribute("aria-label", `Play ${game.title}`);
+        card.innerHTML = `
+          <div class="thumb" style="--thumb-bg: ${game.gradient}" aria-hidden="true">
+            ${game.icon}
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">${game.title}</h2>
+            <p class="desc">${game.description}</p>
+            <a class="play-btn" href="${game.href}">Play &rarr;</a>
+          </div>
+        `;
+
+        card.addEventListener("click", (event) => {
+          event.preventDefault();
+          launchGame(game);
+        });
+
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            launchGame(game);
+          }
+        });
+
+        gameGrid.appendChild(card);
+      }
+    }
+
+    function triggerPanic() {
+      window.location.replace(PANIC_URL);
+    }
+
+    populateThemeSelect();
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    const savedCloak = localStorage.getItem(CLOAK_KEY);
+    if (savedCloak) {
+      document.title = savedCloak;
+    }
+
+    themeSelect.addEventListener("change", (event) => {
+      applyTheme(event.target.value);
+    });
+
+    randomThemeBtn.addEventListener("click", () => {
+      const current = themeSelect.value;
+      const pool = THEMES.filter((theme) => theme.id !== current);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      applyTheme(pick.id, true);
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      renderGames(event.target.value);
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderGames("");
+      searchInput.focus();
+    });
+
+    cloakToggle.addEventListener("click", () => {
+      setPopoverOpen(cloakPopover.hidden);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!cloakPopover.hidden && !event.target.closest(".cloak-wrap")) {
+        setPopoverOpen(false);
+      }
+    });
+
+    cloakPopover.addEventListener("click", (event) => {
+      const preset = event.target.closest("[data-cloak-title]");
+      if (preset) {
+        setTabTitle(preset.getAttribute("data-cloak-title"));
+        setPopoverOpen(false);
+      }
+    });
+
+    applyCustomCloak.addEventListener("click", () => {
+      if (customCloakInput.value.trim()) {
+        setTabTitle(customCloakInput.value);
+        setPopoverOpen(false);
+      }
+    });
+
+    resetCloak.addEventListener("click", () => {
+      customCloakInput.value = "";
+      setTabTitle(DEFAULT_TITLE);
+      setPopoverOpen(false);
+    });
+
+    panicBtn.addEventListener("click", triggerPanic);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (!cloakPopover.hidden) {
+          setPopoverOpen(false);
+          return;
+        }
+        triggerPanic();
+      }
+    });
+
+    renderGames("");
+  </script>
+</body>
+</html>
